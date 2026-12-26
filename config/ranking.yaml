@@ -1,0 +1,18 @@
+# Ranking configuration. Change weights here, never in code.
+hard_constraints:
+  min_rest_hours: 8          # minimum gap between the end of one shift and the start of the next
+  hard_weekly_cap_hours: 60  # nobody may exceed this in the rolling 7 days, whatever their own limit
+weights:                     # relative importance; they do not need to add up to 1
+  skill: 0.35
+  fatigue: 0.30
+  overtime: 0.20
+  fairness: 0.15
+overtime:
+  threshold_hours: 40        # hours above this in the rolling 7 days are paid at a premium
+  premium_multiplier: 1.5
+fatigue:
+  comfortable_rest_hours: 12 # rest below this is allowed but penalised
+  max_consecutive_days: 6
+fairness:
+  pickup_window_days: 14     # how far back to count extra shifts someone has picked up
+  pickups_for_full_penalty: 4

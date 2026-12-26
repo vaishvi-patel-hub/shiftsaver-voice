@@ -1,0 +1,15 @@
+{
+  "verifications": {},
+  "calloffs": {},
+  "offers": {},
+  "calls": {},
+  "escalations": [],
+  "seen_events": [],
+  "shift_overrides": {},
+  "employee_failures": {},
+  "employee_locks": {},
+  "sms_outbox": [],
+  "security_alerts": [],
+  "extra_shifts": [],
+  "swaps": []
+}

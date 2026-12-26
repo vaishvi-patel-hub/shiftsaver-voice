@@ -1,0 +1,502 @@
+[
+  {
+    "id": "SH001",
+    "day": -5,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  },
+  {
+    "id": "SH002",
+    "day": -5,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S003"
+  },
+  {
+    "id": "SH003",
+    "day": -5,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH004",
+    "day": -4,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  },
+  {
+    "id": "SH005",
+    "day": -4,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S003"
+  },
+  {
+    "id": "SH006",
+    "day": -4,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH007",
+    "day": -4,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S011"
+  },
+  {
+    "id": "SH008",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S003"
+  },
+  {
+    "id": "SH009",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH010",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Skilled Nursing",
+    "role": "LPN",
+    "required_certifications": [],
+    "acuity": 3,
+    "assigned_staff_id": "S005"
+  },
+  {
+    "id": "SH011",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S007"
+  },
+  {
+    "id": "SH012",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S008"
+  },
+  {
+    "id": "SH013",
+    "day": -3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S011"
+  },
+  {
+    "id": "SH014",
+    "day": -3,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S002"
+  },
+  {
+    "id": "SH015",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  },
+  {
+    "id": "SH016",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S003"
+  },
+  {
+    "id": "SH017",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH018",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Skilled Nursing",
+    "role": "LPN",
+    "required_certifications": [],
+    "acuity": 3,
+    "assigned_staff_id": "S005"
+  },
+  {
+    "id": "SH019",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S006"
+  },
+  {
+    "id": "SH020",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S007"
+  },
+  {
+    "id": "SH021",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S008"
+  },
+  {
+    "id": "SH022",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S009"
+  },
+  {
+    "id": "SH023",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S010"
+  },
+  {
+    "id": "SH024",
+    "day": -2,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S002"
+  },
+  {
+    "id": "SH025",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  },
+  {
+    "id": "SH026",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH027",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S006"
+  },
+  {
+    "id": "SH028",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S008"
+  },
+  {
+    "id": "SH029",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S009"
+  },
+  {
+    "id": "SH030",
+    "day": -1,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S002"
+  },
+  {
+    "id": "SH031",
+    "day": -1,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S003"
+  },
+  {
+    "id": "SH032",
+    "day": -1,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH033",
+    "day": -1,
+    "start": "23:00",
+    "end": "07:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S011"
+  },
+  {
+    "id": "SH034",
+    "day": 0,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S004"
+  },
+  {
+    "id": "SH035",
+    "day": 0,
+    "start": "15:00",
+    "end": "23:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S002"
+  },
+  {
+    "id": "SH036",
+    "day": 1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  },
+  {
+    "id": "SH037",
+    "day": 1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S007"
+  },
+  {
+    "id": "SH038",
+    "day": 2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Skilled Nursing",
+    "role": "LPN",
+    "required_certifications": [],
+    "acuity": 3,
+    "assigned_staff_id": "S005"
+  },
+  {
+    "id": "SH039",
+    "day": 2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S011"
+  },
+  {
+    "id": "SH040",
+    "day": 3,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S001"
+  }
+]

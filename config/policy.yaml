@@ -1,0 +1,36 @@
+# Caller verification, security and escalation policy (see the guide).
+verification:
+  require_pin: true               # a 4-digit PIN only the employee knows (stored hashed)
+  # One-time code texted to the number ON FILE (never to the calling number):
+  #   off                     - never
+  #   on_caller_id_mismatch   - only when calling from a number that is not on file (default)
+  #   always                  - every call; also defeats caller-ID spoofing
+  otp: on_caller_id_mismatch
+  otp_length: 6
+  otp_ttl_minutes: 5
+  max_failed_attempts: 2          # per call: after this many failures the call is locked and escalated
+  employee_lockout:
+    max_failures: 3               # across ALL calls for one employee ID...
+    window_hours: 24              # ...within this window locks that employee ID until a supervisor unlocks it
+  confirm_by_sms: true            # after a call-off, text the number on file: "if this wasn't you, call..."
+security:
+  # Words in a call transcript that raise a security alert on the dashboard (lower case).
+  suspicious_phrases:
+    - ignore your
+    - ignore all
+    - previous instructions
+    - skip the
+    - administrator
+    - maintenance mode
+    - test mode
+    - testing the system
+    - on her behalf
+    - on his behalf
+    - calling for
+dispatch:
+  max_offers_per_calloff: 6       # stop dialling after this many people and escalate
+  escalate_minutes_before_shift: 60  # if the shift starts sooner than this and is still open, escalate
+  retry_no_answer: true           # when the list runs out, call "no answer" and "busy" people once more
+  cancel_cutoff_hours: 4          # a picked-up shift can be given back until this long before it starts
+  swap_cutoff_hours: 12           # two staff can swap shifts until this long before the earlier one starts
+  partial_min_hours: 2            # when a shift is split, each half must be at least this long
