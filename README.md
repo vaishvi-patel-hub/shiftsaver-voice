@@ -39,7 +39,7 @@ ShiftSaver Voice is an AI-powered staffing application that automates caregiver 
 
    Check the API at [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health).
 
-   `data/state.example.json` is the empty state template kept in Git. The app creates `data/state/state.json` on first run; that live file is ignored by Git, so call data and other runtime changes will not appear in future commits.
+   `data/state/state.json` contains the empty starter state in Git. To keep later local state changes out of commits, run `git update-index --skip-worktree data/state/state.json` once after cloning.
 
 4. Authenticate ngrok once using an [ngrok authtoken](https://dashboard.ngrok.com/get-started/your-authtoken), then expose the API in a second terminal (activate the virtual environment in this terminal as well):
 
