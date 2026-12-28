@@ -1,0 +1,41 @@
+"""The one-second rule. Functions called mid-call must answer fast on a laptop.
+The budget here (150 ms at the 95th percentile) leaves room for ngrok and Retell."""
+import time
+
+from tests.conftest import fn
+
+MARIA = {"employee_id": "1001", "date_of_birth": "1981-02-11", "pin": "2357"}
+BUDGET_MS = 150
+
+
+def p95(samples):
+    return sorted(samples)[int(len(samples) * 0.95) - 1]
+
+
+def timed(client, *args, **kw):
+    t = time.perf_counter()
+    r = fn(client, *args, **kw)
+    return r, (time.perf_counter() - t) * 1000
+
+
+def test_mid_call_functions_answer_within_budget(client):
+    v, g, l = [], [], []
+    for i in range(30):
+        cid = f"lat_{i}"
+        v.append(timed(client, "verify_caller", MARIA, call_id=cid)[1])
+        g.append(timed(client, "get_shift", {"shift_date": "2027-01-15", "start_time": "07:00"}, call_id=cid)[1])
+    for i in range(30):
+        l.append(timed(client, "log_call_off", {"reason": "x"}, call_id=f"nobody_{i}")[1])
+    for name, samples in (("verify_caller", v), ("get_shift", g), ("log_call_off", l)):
+        assert p95(samples) < BUDGET_MS, f"{name} p95 {p95(samples):.0f} ms"
+
+
+def test_logging_a_call_off_never_waits_for_a_dial(service, dialer):
+    """log_call_off itself places no call; main.py schedules dispatch_next as a background task
+    that runs after Retell has its answer."""
+    call = {"call_id": "c1", "from_number": "+15550100001"}
+    service.verify_caller(call, "1001", "1981-02-11", "2357")
+    service.get_shift(call, "2027-01-14", "07:00")
+    result, calloff_id = service.log_call_off(call, "sick")
+    assert result["logged"] and calloff_id
+    assert dialer.calls == []
