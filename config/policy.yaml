@@ -5,7 +5,7 @@ verification:
   #   off                     - never
   #   on_caller_id_mismatch   - only when calling from a number that is not on file (default)
   #   always                  - every call; also defeats caller-ID spoofing
-  otp: on_caller_id_mismatch
+  otp: off
   otp_length: 6
   otp_ttl_minutes: 5
   max_failed_attempts: 2          # per call: after this many failures the call is locked and escalated
