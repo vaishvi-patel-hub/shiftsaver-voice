@@ -1,16 +1,16 @@
-#ShiftSaver Voice
+## ShiftSaver Voice
 ShiftSaver Voice is an AI-powered staffing application that automates caregiver call-offs, identifies and ranks eligible replacement candidates, and places outbound calls until the shift is filled or escalated to a supervisor.
 
-#About
+## About
 
-#Team Members
+## Team Members
 - [@vaishvi-patel-hub](https://github.com)
 - [@NeefMan](https://github.com)
 - [@SaishreeR](https://github.com)
 - [@priya220405-eng](https://github.com)
 - [@kimberlin-oss](https://github.com)
 
-# Setup and Installation
+## Setup and Installation
 1. Install Python 3.11 or newer and [ngrok](https://ngrok.com/download). From the project root, create a virtual environment and install the dependencies:
 
    ```bash
@@ -48,6 +48,6 @@ ShiftSaver Voice is an AI-powered staffing application that automates caregiver 
 
    Copy the HTTPS forwarding URL shown by ngrok, then in Retell, paste it into the `base_url` found in `Global Settings/Security & fallback settings/Defualt Dynamic Variables`.
 
-#Project Highlights
+## Project Highlights
 
-#How it Works
+## How it Works
