@@ -15,7 +15,58 @@ from pathlib import Path
 from typing import Iterator, Optional
 from zoneinfo import ZoneInfo
 
+from pydantic import ValidationError
+
 from .models import Shift, Staff
+
+
+class DataError(ValueError):
+    """The roster or schedule is malformed. The message says which record and what is wrong."""
+
+
+def _check_staff(raw: list[dict]) -> list[Staff]:
+    out, seen = [], {"id": set(), "employee_id": set()}
+    for n, r in enumerate(raw, start=1):
+        label = f"staff.json record {n} ({r.get('id', 'no id')})"
+        try:
+            s = Staff(**r)
+        except ValidationError as exc:
+            bad = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
+            raise DataError(f"{label}: {bad}") from None
+        for key in seen:
+            value = getattr(s, key)
+            if value in seen[key]:
+                raise DataError(f"{label}: duplicate {key} {value!r}")
+            seen[key].add(value)
+        if s.max_weekly_hours < s.desired_weekly_hours:
+            raise DataError(f"{label}: max_weekly_hours ({s.max_weekly_hours}) is below "
+                            f"desired_weekly_hours ({s.desired_weekly_hours})")
+        out.append(s)
+    return out
+
+
+def _check_shifts(raw: list[dict], staff: list[Staff]) -> None:
+    ids, people = set(), {s.id: s for s in staff}
+    for n, r in enumerate(raw, start=1):
+        label = f"shifts.json record {n} ({r.get('id', 'no id')})"
+        missing = [k for k in ("id", "day", "start", "end", "unit", "role") if k not in r]
+        if missing:
+            raise DataError(f"{label}: missing {', '.join(missing)}")
+        if r["id"] in ids:
+            raise DataError(f"{label}: duplicate shift id")
+        ids.add(r["id"])
+        for k in ("start", "end"):
+            try:
+                _hhmm(r[k])
+            except (ValueError, AttributeError):
+                raise DataError(f"{label}: {k} {r[k]!r} is not a HH:MM time") from None
+        if r["start"] == r["end"]:
+            raise DataError(f"{label}: start and end are the same time")
+        sid = r.get("assigned_staff_id")
+        if sid and sid not in people:
+            raise DataError(f"{label}: assigned to unknown staff id {sid!r}")
+        if sid and people[sid].role != r["role"]:
+            raise DataError(f"{label}: needs {r['role']} but {sid} is a {people[sid].role}")
 
 EMPTY_STATE = {
     "verifications": {},   # call_id -> verification session
@@ -62,12 +113,53 @@ class Store:
         self.anchor = anchor or datetime.now(tz).date()
         self.state_file = self.state_dir / "state.json"
         self._lock = threading.RLock()
-        self.staff: list[Staff] = [Staff(**s) for s in json.loads((self.data_dir / "staff.json").read_text())]
-        raw = json.loads((self.data_dir / "shifts.json").read_text())
+        self.events_file = self.state_dir / "call_events.jsonl"
+        self.staff: list[Staff] = _check_staff(self._with_local_phones(self._load_json("staff.json")))
+        raw = self._load_json("shifts.json")
+        _check_shifts(raw, self.staff)
         self._base_shifts = resolve_shifts(raw, self.anchor, tz)
         self.state_dir.mkdir(parents=True, exist_ok=True)
         if not self.state_file.exists():
             self._write(json.loads(json.dumps(EMPTY_STATE)))
+
+    def _with_local_phones(self, raw: list[dict]) -> list[dict]:
+        """Optional, gitignored data/staff.local.json: {"S001": "+1...", ...}. Real test phones live there
+        so the committed roster only ever holds fictional numbers."""
+        path = self.data_dir / "staff.local.json"
+        if not path.exists():
+            return raw
+        try:
+            phones = json.loads(path.read_text())
+        except json.JSONDecodeError as exc:
+            raise DataError(f"staff.local.json is not valid JSON (line {exc.lineno}): {exc.msg}") from None
+        if not isinstance(phones, dict):
+            raise DataError('staff.local.json must look like {"S001": "+15551234567"}')
+        unknown = set(phones) - {r.get("id") for r in raw}
+        if unknown:
+            raise DataError(f"staff.local.json names unknown staff ids: {sorted(unknown)}")
+        return [{**r, "phone": phones[r["id"]]} if r.get("id") in phones else r for r in raw]
+
+    def append_event(self, kind: str, **fields) -> None:
+        """Append-only call-event log (one JSON object per line). Never read back by the app."""
+        record = {"at": datetime.now(self.tz).isoformat(), "kind": kind, **fields}
+        with self._lock, self.events_file.open("a") as f:
+            f.write(json.dumps(record, default=str) + "\n")
+
+    def read_events(self) -> list[dict]:
+        if not self.events_file.exists():
+            return []
+        with self._lock:
+            lines = self.events_file.read_text().splitlines()
+        return [json.loads(x) for x in lines if x.strip()]
+
+    def _load_json(self, name: str) -> list[dict]:
+        try:
+            data = json.loads((self.data_dir / name).read_text())
+        except json.JSONDecodeError as exc:
+            raise DataError(f"{name} is not valid JSON (line {exc.lineno}): {exc.msg}") from None
+        if not isinstance(data, list):
+            raise DataError(f"{name} must be a list of records")
+        return data
 
     # ---- state file -----------------------------------------------------------
     def _read(self) -> dict:

@@ -12,10 +12,16 @@ from typing import Callable, Optional
 from . import verification as vf
 from .models import Shift
 from .ranking import hard_constraint_failure, rank_candidates
-from .security import suspicious_phrases
+from .security import new_code, suspicious_phrases
 from .store import Store, new_id
 
 log = logging.getLogger("shiftsaver.service")
+
+
+def _spoken_code(calloff: dict) -> str:
+    """The confirmation code as separate digits, so it is easy to hear. Empty for records made before codes existed."""
+    code = calloff.get("confirmation_code")
+    return f"Your confirmation code is {' '.join(code)}. " if code else ""
 
 
 def _hours(n: float) -> timedelta:
@@ -149,7 +155,9 @@ class ShiftService:
             existing = next((c for c in state["calloffs"].values() if c["shift_id"] == shift_id), None)
             if existing:  # idempotent: logging twice does nothing new
                 return {"logged": True, "calloff_id": existing["id"],
-                        "say": "That call-off is already recorded. We are finding cover now."}, None
+                        "confirmation_code": existing.get("confirmation_code"),
+                        "say": "That call-off is already recorded. " + _spoken_code(existing) +
+                               "We are finding cover now."}, None
             shift = self.store.shift_by_id(shift_id, state)
             cid = self._new_calloff(state, shift, s["staff_id"], reason, call.get("call_id"), now)
             person = self.store.staff_by_id(s["staff_id"])
@@ -157,17 +165,18 @@ class ShiftService:
             self._text(person.phone, f"Maple Grove staffing: your {shift.unit} shift on {shift.start:%a %b %d} at "
                                      f"{shift.start:%I:%M %p} has been called off. If this wasn't you, call "
                                      f"{self.callback_number or 'the staffing office'} now.", "calloff_confirmation")
-        return {"logged": True, "calloff_id": cid,
-                "say": "Thank you. Your call-off is recorded and we're already finding cover. "
-                       "You don't need to call anyone else. Feel better."}, cid
+        co = state["calloffs"][cid]
+        return {"logged": True, "calloff_id": cid, "confirmation_code": co["confirmation_code"],
+                "say": "Thank you. Your call-off is recorded. " + _spoken_code(co) +
+                       "We're already finding cover. Feel better."}, cid
 
     def _new_calloff(self, state: dict, shift: Shift, staff_id: str, reason: str,
                      inbound_call_id: Optional[str], now: datetime) -> str:
-        ranked, excluded = rank_candidates(shift, self.store.staff, self.store.shifts(state), now, self.cfg,
-                                           pickups=self.store.pickup_times(state), anchor=self.store.anchor)
+        ranked, excluded = rank_candidates(shift, self.store.staff, now, schedule=self.store.shifts(state),
+                                           cfg=self.cfg, pickups=self.store.pickup_times(state), anchor=self.store.anchor)
         cid = new_id("co")
         state["calloffs"][cid] = {
-            "id": cid, "shift_id": shift.id, "called_off_by": staff_id, "reason": reason,
+            "id": cid, "confirmation_code": new_code(4), "shift_id": shift.id, "called_off_by": staff_id, "reason": reason,
             "inbound_call_id": inbound_call_id, "logged_at": now.isoformat(), "status": "open",
             "ranked": [c.model_dump() for c in ranked], "excluded": [e.model_dump() for e in excluded],
             "next_index": 0, "offer_call_ids": [], "dialing": False,
@@ -235,7 +244,8 @@ class ShiftService:
                 "outcome": "dial_failed" if error else "pending", "detail": error or "",
             }
             state["calls"].setdefault(call_id, {"call_id": call_id, "direction": "outbound",
-                                                "staff_id": person.id, "calloff_id": calloff_id})
+                                                "staff_id": person.id, "calloff_id": calloff_id,
+                                                "recorded_at": now.isoformat()})
         if error:
             return self.dispatch_next(calloff_id)  # move straight on to the next person
         return call_id
@@ -302,6 +312,7 @@ class ShiftService:
                 return None  # Retell retries webhooks; process each one once
             state["seen_events"] = (state["seen_events"] + [key])[-2000:]
             rec = state["calls"].setdefault(call_id, {"call_id": call_id})
+            rec.setdefault("recorded_at", self.clock().isoformat())
             rec.setdefault("direction", call.get("direction", "inbound"))
             rec.update({k: call[k] for k in ("from_number", "to_number", "call_status", "start_timestamp",
                                              "end_timestamp", "disconnection_reason", "transcript") if k in call})
@@ -314,6 +325,12 @@ class ShiftService:
                         "at": self.clock().isoformat(), "call_id": call_id, "from_number": call.get("from_number"),
                         "phrases": hits, "verification": session.get("status", "none"),
                         "staff_id": session.get("staff_id")})
+            self.store.append_event(
+                "call_" + event.removeprefix("call_"), call_id=call_id, direction=rec.get("direction"),
+                from_number=call.get("from_number"), to_number=call.get("to_number"),
+                started=call.get("start_timestamp"), ended=call.get("end_timestamp"),
+                outcome=self._call_outcome(state, call_id, call), transcript=call.get("transcript"),
+                latency=call.get("latency"))
             if event == "call_analyzed":
                 analysis = call.get("call_analysis") or {}
                 rec["summary"] = analysis.get("call_summary", "")
@@ -329,6 +346,16 @@ class ShiftService:
                     if co["status"] == "open":
                         advance = co["id"]
         return advance
+
+    @staticmethod
+    def _call_outcome(state: dict, call_id: str, call: dict) -> str:
+        offer = state["offers"].get(call_id)
+        if offer:
+            return offer["outcome"]
+        session = state["verifications"].get(call_id)
+        if session:
+            return session.get("status", "")
+        return call.get("disconnection_reason", "")
 
     def advance(self, calloff_id: str) -> Optional[str]:
         """Manual 'move on' (dashboard button) if a webhook never arrived."""
@@ -393,8 +420,8 @@ class ShiftService:
             state["shift_overrides"].setdefault(shift.id, {}).update(end=split.isoformat(), status="open")
             offer.update(outcome="partial", detail=f"takes {split:%H:%M}-{held.end:%H:%M}")
             open_part = self.store.shift_by_id(shift.id, state)
-            ranked, excluded = rank_candidates(open_part, self.store.staff, self.store.shifts(state), now,
-                                               self.cfg, pickups=self.store.pickup_times(state),
+            ranked, excluded = rank_candidates(open_part, self.store.staff, now,
+                                               schedule=self.store.shifts(state), cfg=self.cfg, pickups=self.store.pickup_times(state),
                                                anchor=self.store.anchor)
             asked = {state["offers"][c]["staff_id"] for c in co["offer_call_ids"]}
             co.update(ranked=[c.model_dump() for c in ranked if c.staff_id not in asked],
