@@ -1,55 +1,198 @@
-## ShiftSaver Voice
-ShiftSaver Voice is an AI-powered staffing application that automates caregiver call-offs, identifies and ranks eligible replacement candidates, and places outbound calls until the shift is filled or escalated to a supervisor.
+# ShiftSaver Voice
 
-## About
+An AI phone agent that takes caregiver call-offs and phones replacements until the shift is filled.
+Retell AI handles the voice (mouth and ears). This Python code is the brain. A Streamlit dashboard lets a supervisor watch everything live.
 
-## Team Members
-- [@vaishvi-patel-hub](https://github.com)
-- [@NeefMan](https://github.com)
-- [@SaishreeR](https://github.com)
-- [@priya220405-eng](https://github.com)
-- [@kimberlin-oss](https://github.com)
+> All data is synthetic. The system can only dial numbers listed in `ALLOWED_DIAL_NUMBERS`.
+> By default it runs in **dry-run mode**: no real calls or texts are sent.
 
-## Setup and Installation
-1. Install Python 3.11 or newer and [ngrok](https://ngrok.com/download). From the project root, create a virtual environment and install the dependencies:
+## How it fits together
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python -m pip install -r requirements.txt
-   ```
+```
+ Caller / Retell AI ──►  FastAPI backend (app/)  ◄──  Streamlit dashboard (dashboard/)
+   (voice + prompts)      port 8000                    port 8501
+                          ├─ ranking: who to call next
+                          ├─ verification: PIN / one-time code
+                          └─ state saved in data/state/
+```
 
-   On Windows PowerShell, activate it with `.venv\Scripts\Activate.ps1` instead.
+## Run it locally (5 minutes)
 
-2. Rename `example.env` to `.env` in the project root. Start with this local test configuration and replace the placeholder values with your own before connecting Retell:
+### Prerequisites
 
-   ```dotenv
-   RETELL_API_KEY=your_retell_api_key
-   RETELL_FROM_NUMBER=+10000000000
-   RETELL_VERIFY_SIGNATURE=true
-   ```
+**To run locally (required)**
 
-   Keep `.env` private. It is recommended to leave `RETELL_VERIFY_SIGNATURE=true` for security purposes.
+| Need | Version | Check | Install |
+|---|---|---|---|
+| Git | any recent | `git --version` | https://git-scm.com/downloads |
+| Python | 3.10 or newer (3.12 tested) | `python3 --version` | https://www.python.org/downloads (Windows: tick "Add to PATH") |
+| pip and venv | come with Python | `python3 -m venv --help` | Linux: `sudo apt install python3-venv python3-pip` |
+| A terminal | 3 windows | | macOS Terminal, Windows PowerShell, or any Linux shell |
+| Free ports | 8000 and 8501 | | Change them if busy (see Troubleshooting) |
+| Internet | for `pip install` only | | |
 
-3. Start the API (activate the virtual environment in this terminal):
+Python packages (FastAPI, uvicorn, Streamlit, pytest and others) are installed from `requirements.txt` in step 1. No Retell account, Twilio account or phone is needed.
 
-   ```bash
-   fastapi dev app/main.py --port 8000
-   ```
+**For live phone tests (optional, only in "Going live")**
 
-   Check the API at [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health).
+- A [Retell AI](https://www.retellai.com) account with an API key and a purchased phone number
+- A public URL for the backend, such as [ngrok](https://ngrok.com) (free)
+- Optional: a [Twilio](https://www.twilio.com) account to send real texts
+- One or more real phones you are allowed to call (listed in `ALLOWED_DIAL_NUMBERS`)
 
-   `data/state/state.json` contains the empty starter state in Git. To keep later local state changes out of commits, run `git update-index --skip-worktree data/state/state.json` once after cloning.
+### 1. Clone and set up (once)
 
-4. Authenticate ngrok once using an [ngrok authtoken](https://dashboard.ngrok.com/get-started/your-authtoken), then expose the API in a second terminal (activate the virtual environment in this terminal as well):
+```bash
+git clone https://github.com/dchunawala/shiftsaver-voice.git
+cd shiftsaver-voice
 
-   ```bash
-   ngrok config add-authtoken YOUR_TOKEN
-   ngrok http 8000
-   ```
+python3 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-   Copy the HTTPS forwarding URL shown by ngrok, then in Retell, paste it into the `base_url` found in `Global Settings/Security & fallback settings/Defualt Dynamic Variables`.
+cp .env.example .env                 # Windows: copy .env.example .env
+python scripts/make_sample_data.py   # creates the fake roster and schedule in data/
+```
 
-## Project Highlights
+The default `.env` is safe: dry-run mode, no real calls or texts.
 
-## How it Works
+### 2. Check it works
+
+```bash
+pytest -q                            # expect all tests to pass (71)
+python scripts/testkit.py preflight  # optional: checks config and data
+```
+
+### 3. Start the backend (Terminal 1)
+
+```bash
+cd shiftsaver-voice
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8000
+```
+
+Check it: open http://localhost:8000/docs, or run `curl http://localhost:8000/health`.
+
+### 4. Start the dashboard (Terminal 2)
+
+```bash
+cd shiftsaver-voice
+source .venv/bin/activate
+streamlit run dashboard/app.py       # opens http://localhost:8501
+```
+
+### 5. Pretend to be a caller (Terminal 3, no phone needed)
+
+```bash
+cd shiftsaver-voice
+source .venv/bin/activate
+python scripts/simulate.py inbound           # a caregiver calls off
+python scripts/simulate.py answer accept     # a replacement says yes
+```
+
+Watch the dashboard update every 3 seconds.
+
+**Reset the demo:** stop the backend and delete the `data/state/` folder.
+
+### Troubleshooting
+- `command not found: uvicorn` or `streamlit` → activate the venv: `source .venv/bin/activate`.
+- `python3: command not found` → install Python 3.10+ from python.org.
+- Dashboard says "Cannot reach the backend" → start the backend (step 3). If it runs elsewhere, set `SHIFTSAVER_API=http://host:port`.
+- Port already in use → pick another, e.g. `--port 8001`, and set `SHIFTSAVER_API=http://localhost:8001` for the dashboard.
+- Roster or schedule is empty → run `python scripts/make_sample_data.py` again.
+
+## What is built
+
+- **Level 1:** inbound call-off with caller verification, logging and shift lookup.
+- **Level 2:** ranked outbound calls one at a time, booking, text confirmations, escalation to the supervisor.
+- **Level 3 (stretch):** voicemail message, callback to a still-open offer, cancel a booking, partial-shift offers, shift swaps, and one retry pass. Tunable in `config/policy.yaml`.
+
+## Dashboard pages
+
+Use the left menu:
+
+| Page | What you see |
+|---|---|
+| Call-offs | Clickable Total / Filled / Open tiles, filters, and each call-off with its ranked candidates |
+| Call transcripts | Every call with summary, transcript and date/time in `TIMEZONE` (default Eastern), searchable by call ID. Uses Retell's start/end time or a labelled webhook-recorded time when omitted; older records without timestamps show "Time not recorded". |
+| Text messages | Texts sent (one-time codes, confirmations) |
+| Roster | Staff list with unit, role and certification search |
+| Schedule | Weekly Mon–Sun calendar by unit, open shifts highlighted |
+
+## Project structure
+
+| Path | What it is |
+|---|---|
+| `app/main.py` | FastAPI routes: `/functions/{name}` (Retell custom functions), `/webhooks/retell`, `/api/*` (dashboard) |
+| `app/service.py` | Call-off logging, one-at-a-time outbound loop, booking, escalation |
+| `app/ranking.py` | `rank_candidates()`: hard rules first, then a weighted score. No LLM involved |
+| `app/verification.py` | Caller verification policy (PIN, one-time code, lockouts) |
+| `app/security.py`, `app/sms.py` | PIN hashing, one-time codes, transcript screening; texts via console or Twilio |
+| `app/store.py` | Loads roster/schedule JSON and writes runtime state |
+| `app/retell_client.py` | Places outbound calls (dry-run + allowlist), checks webhook signatures |
+| `app/config.py`, `app/models.py` | Settings read from `.env`; data models |
+| `config/*.yaml` | Ranking weights and verification/dispatch policy (edit to tune behavior) |
+| `data/*.json` | Synthetic roster and schedule (generated by `make_sample_data.py`) |
+| `retell/` | Agent prompts and custom-function definitions to paste into Retell |
+| `dashboard/app.py` | Streamlit supervisor dashboard |
+| `dashboard/assets/` | Logo files |
+| `.streamlit/config.toml` | Dashboard theme |
+| `scripts/simulate.py` | Pretend to be Retell, for testing without a phone |
+| `scripts/latency_report.py` | p50/p95 table from the call-event log |
+| `scripts/testkit.py` | Preflight checks, reset, set phones, edit `.env`, show verification logs |
+| `tests/` | pytest suite (ranking, verification, security, resilience, latency, flow, Level 3) |
+| `testing/live_test_log.csv` | Template for logging live test calls |
+| `testing/LIVE_TESTS_MULTI_PHONE.md` | Step-by-step live test scripts (several phones) |
+| `testing/LIVE_TESTS_SINGLE_PHONE.md` | Same tests when you only have one phone |
+
+## Configuration (`.env`)
+
+Defaults in `.env.example` are safe for local use. The ones you are most likely to change:
+
+| Setting | Meaning |
+|---|---|
+| `RETELL_DRY_RUN` | `true` = never place real calls (default) |
+| `ALLOWED_DIAL_NUMBERS` | The only numbers the system may dial |
+| `DIAL_REDIRECT_TO` | Send every outbound call to this one number (solo testing) |
+| `SMS_PROVIDER` | `console` (no texts sent) or `twilio` |
+| `TIMEZONE`, `SUPERVISOR_NAME`, `SUPERVISOR_PHONE` | Community settings |
+| `STATE_DIR` | Where runtime state is stored (default `data/state`) |
+
+## Real test phones (kept out of git)
+
+The committed `data/staff.json` holds only fictional 555 numbers. For live calls, create `data/staff.local.json` (gitignored) mapping staff ids to your own phones; it overrides the roster at startup:
+
+```json
+{"S001": "+15551234567", "S009": "+15557654321"}
+```
+
+## Call-event log and latency
+
+Every function call and webhook is appended to `data/state/call_events.jsonl` (call id, direction, timestamps, outcome, transcript, and `duration_ms` for functions). Make the p50/p95 table from real calls with `python scripts/latency_report.py`, or time an in-process run with `--bench`. Example from `--bench` (laptop, no network; Retell allows 800 ms):
+
+| Function | Calls | p50 (ms) | p95 (ms) | Max (ms) |
+|---|---|---|---|---|
+| `get_shift` | 40 | 5.3 | 12.3 | 32.4 |
+| `log_call_off` | 40 | 5.4 | 10.4 | 17.5 |
+| `verify_caller` | 40 | 22.3 | 28.4 | 35.5 |
+
+Replace this with numbers from the live calls before the gate.
+
+## Going live with real calls
+
+Step-by-step live test scripts are in `testing/LIVE_TESTS_MULTI_PHONE.md` (several phones) and `testing/LIVE_TESTS_SINGLE_PHONE.md` (one phone). Full background is in `ShiftSaver Voice Implementation Guide.md`.
+
+1. Create the agents in Retell using the files in `retell/`.
+2. Fill the `RETELL_*` values in `.env`, set `ALLOWED_DIAL_NUMBERS`, then set `RETELL_DRY_RUN=false` and `RETELL_VERIFY_SIGNATURE=true`.
+3. Expose the backend publicly (for example with ngrok) and point Retell's webhook at `/webhooks/retell`.
+4. Record each test call in `testing/live_test_log.csv`.
+
+## SMS consent
+
+ShiftSaver Voice is a personal prototype with synthetic data. Text messages (one-time verification codes and call-off confirmations) are sent through Twilio only to numbers listed in `ALLOWED_DIAL_NUMBERS`, which is the project owner's own mobile number.
+
+- **How consent is given:** the owner is the only recipient and consents verbally and by configuring their own number in `.env`.
+- **Message types:** transactional only. No marketing or promotional content.
+- **Opt-out:** reply `STOP` to any message to stop receiving texts. Reply `HELP` for help.
+- **Message and data rates** may apply.
+- See [TERMS.md](TERMS.md) and [PRIVACY.md](PRIVACY.md).
