@@ -19,7 +19,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1001",
-    "phone": "+17328812258",
+    "phone": "+15550100001",
     "date_of_birth": "1981-02-11",
     "pin_hash": "8866da8258111f51db91cd7db20863a1e7a29d50b417e559e694c476a41a4d51"
   },
@@ -219,7 +219,7 @@
     "status": "active",
     "unavailable_days": [],
     "employee_id": "1009",
-    "phone": "+16095577115",
+    "phone": "+15550100009",
     "date_of_birth": "1989-01-19",
     "pin_hash": "a43617c191179e0a3c9214329bf5f8c6a7a2bbc19bf5bdd7a2ca25d00c2cdd65"
   },
@@ -294,5 +294,53 @@
     "phone": "+15550100011",
     "date_of_birth": "1992-04-12",
     "pin_hash": "50643c10f16d0ddcfcf658a0c38b98ff13f3bdfaa72b3e850b4fde0bd42e6921"
+  },
+  {
+    "id": "S013",
+    "first_name": "Noor",
+    "last_name": "Haddad",
+    "role": "CNA",
+    "certifications": [
+      "Dementia Care"
+    ],
+    "units": [
+      "Memory Care"
+    ],
+    "acuity_level": 3,
+    "desired_weekly_hours": 40,
+    "max_weekly_hours": 48,
+    "hourly_rate": 20.5,
+    "notes": "HARD CASE: identical to S014 on every ranking factor. Order must be deliberate (fewer recent pickups, fewer hours, then id).",
+    "status": "active",
+    "unavailable_days": [],
+    "pickup_days": [],
+    "employee_id": "1013",
+    "phone": "+15550100013",
+    "date_of_birth": "1993-05-13",
+    "pin_hash": "126ab58983346a55f8177dac8914dbd444d18ee6d818dea58c2fd6fff60445fd"
+  },
+  {
+    "id": "S014",
+    "first_name": "Omar",
+    "last_name": "Haddad",
+    "role": "CNA",
+    "certifications": [
+      "Dementia Care"
+    ],
+    "units": [
+      "Memory Care"
+    ],
+    "acuity_level": 3,
+    "desired_weekly_hours": 40,
+    "max_weekly_hours": 48,
+    "hourly_rate": 20.5,
+    "notes": "HARD CASE: twin of S013 (same skills, hours, rest, pickups).",
+    "status": "active",
+    "unavailable_days": [],
+    "pickup_days": [],
+    "employee_id": "1014",
+    "phone": "+15550100014",
+    "date_of_birth": "1994-06-14",
+    "pin_hash": "c724733f4b67e97eb30002bc983b949be499e4e7a06375eb43ab4fc0108b1d53"
   }
 ]

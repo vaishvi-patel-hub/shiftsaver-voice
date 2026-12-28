@@ -289,6 +289,32 @@
   {
     "id": "SH024",
     "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S013"
+  },
+  {
+    "id": "SH025",
+    "day": -2,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S014"
+  },
+  {
+    "id": "SH026",
+    "day": -2,
     "start": "15:00",
     "end": "23:00",
     "unit": "Memory Care",
@@ -300,7 +326,7 @@
     "assigned_staff_id": "S002"
   },
   {
-    "id": "SH025",
+    "id": "SH027",
     "day": -1,
     "start": "07:00",
     "end": "15:00",
@@ -311,30 +337,6 @@
     ],
     "acuity": 3,
     "assigned_staff_id": "S001"
-  },
-  {
-    "id": "SH026",
-    "day": -1,
-    "start": "07:00",
-    "end": "15:00",
-    "unit": "Memory Care",
-    "role": "CNA",
-    "required_certifications": [
-      "Dementia Care"
-    ],
-    "acuity": 3,
-    "assigned_staff_id": "S004"
-  },
-  {
-    "id": "SH027",
-    "day": -1,
-    "start": "07:00",
-    "end": "15:00",
-    "unit": "Assisted Living",
-    "role": "CNA",
-    "required_certifications": [],
-    "acuity": 1,
-    "assigned_staff_id": "S006"
   },
   {
     "id": "SH028",
@@ -347,10 +349,34 @@
       "Dementia Care"
     ],
     "acuity": 3,
-    "assigned_staff_id": "S008"
+    "assigned_staff_id": "S004"
   },
   {
     "id": "SH029",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Assisted Living",
+    "role": "CNA",
+    "required_certifications": [],
+    "acuity": 1,
+    "assigned_staff_id": "S006"
+  },
+  {
+    "id": "SH030",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S008"
+  },
+  {
+    "id": "SH031",
     "day": -1,
     "start": "07:00",
     "end": "15:00",
@@ -363,7 +389,33 @@
     "assigned_staff_id": "S009"
   },
   {
-    "id": "SH030",
+    "id": "SH032",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S013"
+  },
+  {
+    "id": "SH033",
+    "day": -1,
+    "start": "07:00",
+    "end": "15:00",
+    "unit": "Memory Care",
+    "role": "CNA",
+    "required_certifications": [
+      "Dementia Care"
+    ],
+    "acuity": 3,
+    "assigned_staff_id": "S014"
+  },
+  {
+    "id": "SH034",
     "day": -1,
     "start": "15:00",
     "end": "23:00",
@@ -376,7 +428,7 @@
     "assigned_staff_id": "S002"
   },
   {
-    "id": "SH031",
+    "id": "SH035",
     "day": -1,
     "start": "15:00",
     "end": "23:00",
@@ -387,7 +439,7 @@
     "assigned_staff_id": "S003"
   },
   {
-    "id": "SH032",
+    "id": "SH036",
     "day": -1,
     "start": "15:00",
     "end": "23:00",
@@ -400,7 +452,7 @@
     "assigned_staff_id": "S004"
   },
   {
-    "id": "SH033",
+    "id": "SH037",
     "day": -1,
     "start": "23:00",
     "end": "07:00",
@@ -413,7 +465,7 @@
     "assigned_staff_id": "S011"
   },
   {
-    "id": "SH034",
+    "id": "SH038",
     "day": 0,
     "start": "07:00",
     "end": "15:00",
@@ -426,7 +478,7 @@
     "assigned_staff_id": "S004"
   },
   {
-    "id": "SH035",
+    "id": "SH039",
     "day": 0,
     "start": "15:00",
     "end": "23:00",
@@ -439,7 +491,7 @@
     "assigned_staff_id": "S002"
   },
   {
-    "id": "SH036",
+    "id": "SH040",
     "day": 1,
     "start": "07:00",
     "end": "15:00",
@@ -452,7 +504,7 @@
     "assigned_staff_id": "S001"
   },
   {
-    "id": "SH037",
+    "id": "SH041",
     "day": 1,
     "start": "07:00",
     "end": "15:00",
@@ -463,7 +515,7 @@
     "assigned_staff_id": "S007"
   },
   {
-    "id": "SH038",
+    "id": "SH042",
     "day": 2,
     "start": "07:00",
     "end": "15:00",
@@ -474,7 +526,7 @@
     "assigned_staff_id": "S005"
   },
   {
-    "id": "SH039",
+    "id": "SH043",
     "day": 2,
     "start": "07:00",
     "end": "15:00",
@@ -487,7 +539,7 @@
     "assigned_staff_id": "S011"
   },
   {
-    "id": "SH040",
+    "id": "SH044",
     "day": 3,
     "start": "07:00",
     "end": "15:00",
