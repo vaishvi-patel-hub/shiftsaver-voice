@@ -1,22 +1,7 @@
 {
   "verifications": {
-    "call_89fccc0318c3b162c734823ec92": {
-      "call_id": "call_89fccc0318c3b162c734823ec92",
-      "from_number": "+17328008564",
-      "status": "verified",
-      "staff_id": "S001",
-      "employee_id": "1001",
-      "shift_id": "SH040",
-      "failed_attempts": 1,
-      "otp": null,
-      "log": [
-        "identity ok for S001 (caller ID match: False)",
-        "shift not found (2026-12-29 07:00)",
-        "shift SH040 confirmed"
-      ]
-    },
-    "call_44bfd2e266a187def3f4ea81ad9": {
-      "call_id": "call_44bfd2e266a187def3f4ea81ad9",
+    "call_247f4e06e1199d3033803336b59": {
+      "call_id": "call_247f4e06e1199d3033803336b59",
       "from_number": "+17326065900",
       "status": "verified",
       "staff_id": "S001",
@@ -25,20 +10,20 @@
       "failed_attempts": 0,
       "otp": null,
       "log": [
-        "identity ok for S001 (caller ID match: False)",
+        "identity ok for S001 (caller ID match: True)",
         "shift SH040 confirmed"
       ]
     }
   },
   "calloffs": {
-    "co_8da81114": {
-      "id": "co_8da81114",
-      "confirmation_code": "5644",
+    "co_2dbfa094": {
+      "id": "co_2dbfa094",
+      "confirmation_code": "2813",
       "shift_id": "SH040",
       "called_off_by": "S001",
-      "reason": "I'm going to Florida.",
-      "inbound_call_id": "call_89fccc0318c3b162c734823ec92",
-      "logged_at": "2026-12-29T13:55:43.929992-05:00",
+      "reason": "I'm sick.",
+      "inbound_call_id": "call_247f4e06e1199d3033803336b59",
+      "logged_at": "2026-12-29T15:06:34.699523-05:00",
       "status": "open",
       "ranked": [
         {
@@ -165,7 +150,7 @@
       ],
       "next_index": 1,
       "offer_call_ids": [
-        "dry_e7ae944402"
+        "dry_a74bf592f4"
       ],
       "dialing": false,
       "filled_by": null,
@@ -173,28 +158,55 @@
     }
   },
   "offers": {
-    "dry_e7ae944402": {
-      "call_id": "dry_e7ae944402",
-      "calloff_id": "co_8da81114",
+    "dry_a74bf592f4": {
+      "call_id": "dry_a74bf592f4",
+      "calloff_id": "co_2dbfa094",
       "staff_id": "S013",
       "name": "Noor Haddad",
       "rank": 1,
-      "placed_at": "2026-12-29T13:55:43.933154-05:00",
+      "placed_at": "2026-12-29T15:06:34.703005-05:00",
       "outcome": "pending",
       "detail": ""
     }
   },
   "calls": {
-    "dry_e7ae944402": {
-      "call_id": "dry_e7ae944402",
+    "test_call": {
+      "call_id": "test_call",
+      "recorded_at": "2026-12-29T15:05:41.457376-05:00",
+      "direction": "inbound",
+      "call_status": "ongoing",
+      "start_timestamp": 1798574741274,
+      "transcript": ""
+    },
+    "call_247f4e06e1199d3033803336b59": {
+      "call_id": "call_247f4e06e1199d3033803336b59",
+      "recorded_at": "2026-12-29T15:05:46.735751-05:00",
+      "direction": "inbound",
+      "from_number": "+17326065900",
+      "to_number": "+12186169557",
+      "call_status": "ended",
+      "start_timestamp": 1798574746550,
+      "end_timestamp": 1798574804192,
+      "disconnection_reason": "agent_hangup",
+      "transcript": "User: Hello? \nAgent: Maple Grove staffing line, this is Sam. Are you calling about a shift?\nUser: Yes. \nAgent: Can I get your employee ID?\nUser: One zero zero one. \nAgent: And your date of birth?\nUser: February eleventh nineteen eighty one. \nAgent: And your four digit PIN?\nUser: Two three five seven. \nAgent:  One \nAgent: moment while I check thatWhat can I help you with today? \nUser: I wanna call out. \nAgent: Which shift can't you make? Tell me the day and start time.\nUser: Tomorrow at seven AM. \nAgent: Let me \nAgent: check that for you real quick. So, that's the seven AM shift in Memory Care tomorrow. Is that right?\nUser: Yes. \nAgent: Any reason why you can't make it? \nUser: I'm sick. \nAgent: I'm sorry \nAgent: to hear that. Thank you. Your call-off is recorded. Your confirmation code is two eight one three. We're already finding cover. Feel better.\n",
+      "summary": "Maria called to call out of her shift tomorrow at 7 AM in Memory Care because she is sick. The agent verified her identity, logged the call-off, and provided a confirmation code.",
+      "in_voicemail": false
+    },
+    "dry_a74bf592f4": {
+      "call_id": "dry_a74bf592f4",
       "direction": "outbound",
       "staff_id": "S013",
-      "calloff_id": "co_8da81114",
-      "recorded_at": "2026-12-29T13:55:43.933154-05:00"
+      "calloff_id": "co_2dbfa094",
+      "recorded_at": "2026-12-29T15:06:34.703005-05:00"
     }
   },
   "escalations": [],
-  "seen_events": [],
+  "seen_events": [
+    "call_started:test_call",
+    "call_started:call_247f4e06e1199d3033803336b59",
+    "call_ended:call_247f4e06e1199d3033803336b59",
+    "call_analyzed:call_247f4e06e1199d3033803336b59"
+  ],
   "shift_overrides": {
     "SH040": {
       "status": "open"
@@ -204,8 +216,8 @@
   "employee_locks": {},
   "sms_outbox": [
     {
-      "at": "2026-12-29T13:55:43.931842-05:00",
-      "to": "+17327046020",
+      "at": "2026-12-29T15:06:34.701512-05:00",
+      "to": "+17326065900",
       "kind": "calloff_confirmation",
       "body": "Maple Grove staffing: your Memory Care shift on Wed Dec 30 at 07:00 AM has been called off. If this wasn't you, call +10000000000 now.",
       "status": "sent",
