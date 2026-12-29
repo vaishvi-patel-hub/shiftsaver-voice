@@ -1,9 +1,0 @@
-fastapi<1,>=0.115
-httpx<1,>=0.27
-phonenumbers<10,>=8.13
-pydantic<3,>=2.10
-streamlit<2,>=1.42
-uvicorn<1,>=0.34
-
-[dev]
-pytest<10,>=8
