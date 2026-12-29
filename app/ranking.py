@@ -49,7 +49,7 @@ def consecutive_days_before(shift: Shift, theirs: list[Shift]) -> int:
 
 
 def rolling_week_hours(shift: Shift, theirs: list[Shift]) -> float:
-    """Hours scheduled in the 7 days ending when this shift ends (excluding the target shift).
+    """Hours already worked/scheduled in the 7 days ending when this shift ends.
     (A simplification of a fixed payroll week; documented in the guide.)"""
     return hours_in_window(theirs, shift.end - timedelta(days=7), shift.end)
 
@@ -76,9 +76,9 @@ def hard_constraint_failure(shift: Shift, person: Staff, schedule: list[Shift], 
             return f"Already working {s.unit} {s.start:%a %H:%M}-{s.end:%H:%M}"
     rb, ra = rest_before_and_after(shift, theirs)
     if rb is not None and rb < hc["min_rest_hours"]:
-        return f"Only {rb:.2f}h rest before this shift (minimum {hc['min_rest_hours']}h)"
+        return f"Only {rb:.0f}h rest before this shift (minimum {hc['min_rest_hours']}h)"
     if ra is not None and ra < hc["min_rest_hours"]:
-        return f"Only {ra:.2f}h rest before their next shift (minimum {hc['min_rest_hours']}h)"
+        return f"Only {ra:.0f}h rest before their next shift (minimum {hc['min_rest_hours']}h)"
     cap = min(person.max_weekly_hours, hc["hard_weekly_cap_hours"])
     projected = rolling_week_hours(shift, theirs) + shift.hours
     if projected > cap:
@@ -95,11 +95,9 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
 
     # Skill fit: role and certification are the floor; unit familiarity and acuity rank.
     knows_unit = shift.unit in person.units
-    acuity_ok = person.acuity_level >= shift.acuity
+    acuity_ok = person.max_acuity >= shift.acuity
     skill = 0.7 * (1.0 if knows_unit else 0.3) + 0.3 * (1.0 if acuity_ok else 0.5)
     why.append(f"knows {shift.unit}" if knows_unit else f"new to {shift.unit}")
-    if not acuity_ok:
-        why.append(f"acuity capability {person.acuity_level}, shift requires {shift.acuity} (skill penalty)")
 
     # Fatigue (1 = well rested).
     fc = cfg["fatigue"]
@@ -125,7 +123,7 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
         why.append(f"{week:.0f} of {cap:.0f}h this week, no OT")
     else:
         room = max(1.0, cap - oc["threshold_hours"])
-        overtime = max(0.0, 0.6 - 0.6 * ot_hours / room)  # OT lowers this component, not necessarily the overall rank
+        overtime = max(0.0, 0.6 - 0.6 * ot_hours / room)  # any OT drops below every no-OT option
         why.append(f"{week:.0f} of {cap:.0f}h this week, {ot_hours:.0f}h would be OT")
 
     # Fairness: whose turn is it?

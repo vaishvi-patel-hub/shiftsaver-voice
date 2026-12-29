@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 from .models import Shift, Staff
+from .ranking import hours_in_window
 
 
 class DataError(ValueError):
@@ -215,6 +216,16 @@ class Store:
             if c.get("filled_by"):
                 out.setdefault(c["filled_by"], []).append(datetime.fromisoformat(c["filled_at"]))
         return out
+
+    def work_summary(self, staff_id: str, now: datetime, state: Optional[dict] = None) -> dict:
+        """Synthetic worked hours are elapsed scheduled time, not time-clock punches."""
+        local_now = now.astimezone(self.tz)
+        week_start = datetime.combine(local_now.date() - timedelta(days=local_now.weekday()), time(), self.tz)
+        theirs = [s for s in self.shifts(state)
+                  if s.assigned_staff_id == staff_id and s.status != "open"]
+        last_end = max((s.end for s in theirs if s.end <= local_now), default=None)
+        return {"last_clock_out": last_end.isoformat() if last_end is not None else None,
+                "hours_worked_this_week": round(hours_in_window(theirs, week_start, local_now), 2)}
 
     def day_offset(self, d: date) -> int:
         return (d - self.anchor).days

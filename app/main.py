@@ -35,7 +35,6 @@ def get_service() -> ShiftService:
         store = Store(settings.data_dir, settings.state_dir, settings.timezone)
         _service = ShiftService(store, settings.ranking, settings.policy, retell_client.place_call,
                                 outbound_agent_id=settings.outbound_agent_id,
-                                supervisor_agent_id=settings.supervisor_agent_id,
                                 supervisor_phone=settings.supervisor_phone,
                                 supervisor_name=settings.supervisor_name,
                                 sms=send_sms, callback_number=settings.supervisor_callback_number)
@@ -138,7 +137,11 @@ async def retell_webhook(background: BackgroundTasks, body: dict = Depends(retel
 # ------------------------------------------------------------------ read API for the dashboard
 @app.get("/api/staff")
 def api_staff(svc: ShiftService = Depends(get_service)):
-    return [s.model_dump() for s in svc.store.staff]
+    state, now = svc.store.snapshot(), svc.clock()
+    return [{**s.model_dump(), **svc.store.work_summary(s.id, now, state),
+             "declined_offers": [o for o in state["offers"].values()
+                                 if o["staff_id"] == s.id and o["outcome"] == "declined"]}
+            for s in svc.store.staff]
 
 
 @app.get("/api/shifts")

@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 
 class Staff(BaseModel):
@@ -15,7 +15,7 @@ class Staff(BaseModel):
     role: str
     certifications: list[str] = []
     units: list[str] = []
-    acuity_level: int = Field(ge=1, le=3)
+    max_acuity: int = Field(ge=1, le=3, validation_alias=AliasChoices("max_acuity", "acuity_level"))
     desired_weekly_hours: float
     max_weekly_hours: float
     hourly_rate: float
@@ -79,7 +79,7 @@ class RetellWebhook(BaseModel):
 
 class VerifyCallerArgs(BaseModel):
     employee_id: str = Field(min_length=1, max_length=20)
-    date_of_birth: str = Field(description="YYYY-MM-DD")
+    date_of_birth: str = Field(default="", description="Date of birth; must match the employee record for verification")
     pin: str = Field(default="", max_length=10, description="4-digit PIN")
 
 

@@ -28,7 +28,6 @@ class Settings:
     retell_api_key: str = os.getenv("RETELL_API_KEY", "")
     from_number: str = os.getenv("RETELL_FROM_NUMBER", "")
     outbound_agent_id: str = os.getenv("RETELL_OUTBOUND_AGENT_ID", "")
-    supervisor_agent_id: str = os.getenv("RETELL_SUPERVISOR_AGENT_ID", "")
     dry_run: bool = _bool("RETELL_DRY_RUN", True)
     verify_signature: bool = _bool("RETELL_VERIFY_SIGNATURE", False)
     allowed_dial_numbers: list[str] = field(default_factory=lambda: _list("ALLOWED_DIAL_NUMBERS"))
