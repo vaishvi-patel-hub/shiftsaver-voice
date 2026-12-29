@@ -43,7 +43,7 @@ def test_no_second_call_while_someone_is_still_on_the_line(client, service, dial
 
 
 def test_shift_starting_too_soon_escalates_instead_of_dialling(store, cfg, policy, dialer):
-    late = ShiftService(store, cfg, policy, dialer, outbound_agent_id="a", supervisor_agent_id="sup",
+    late = ShiftService(store, cfg, policy, dialer, outbound_agent_id="a",
                         supervisor_phone="+15550109999", clock=lambda: datetime(2027, 1, 14, 6, 30, tzinfo=TZ))
     call = {"call_id": "c1", "from_number": "+15550100001"}
     late.verify_caller(call, "1001", "1981-02-11", "2357")
@@ -52,7 +52,8 @@ def test_shift_starting_too_soon_escalates_instead_of_dialling(store, cfg, polic
     late.dispatch_next(cid)
     st = store.snapshot()
     assert st["calloffs"][cid]["status"] == "escalated"
-    assert [d["agent"] for d in dialer.calls] == ["sup"]
+    assert [d["agent"] for d in dialer.calls] == ["a"]
+    assert "escalation" in dialer.calls[0]["meta"]
 
 
 def test_state_survives_a_server_restart(tmp_path, store, cfg, policy, dialer):

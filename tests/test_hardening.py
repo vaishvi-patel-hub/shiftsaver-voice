@@ -96,7 +96,7 @@ def test_policy_always_requires_a_code_even_from_the_right_phone(store, cfg, pol
 # ---------------------------------------------------------------- lockout across calls
 def test_repeated_failures_across_calls_lock_the_employee_id(client, service):
     for i in range(3):                                       # one wrong guess per call, never 2 in one call
-        fn(client, "verify_caller", {**MARIA, "date_of_birth": "1970-01-01"}, call_id=f"guess_{i}")
+        fn(client, "verify_caller", {**MARIA, "pin": "0000"}, call_id=f"guess_{i}")
     r = fn(client, "verify_caller", MARIA, call_id="real_maria").json()
     assert r["verified"] is False and r["locked"] is True    # even correct details are refused now
     assert "1001" in service.store.snapshot()["employee_locks"]
@@ -108,9 +108,9 @@ def test_lockout_window_forgets_old_failures(store, cfg, policy, dialer):
     now = [NOW]
     svc = ShiftService(store, cfg, policy, dialer, clock=lambda: now[0])
     for i in range(2):
-        svc.verify_caller({"call_id": f"g{i}", "from_number": MARIA_PHONE}, "1001", "1970-01-01", "2357")
+        svc.verify_caller({"call_id": f"g{i}", "from_number": MARIA_PHONE}, "1001", "1981-02-11", "0000")
     now[0] = NOW + timedelta(hours=25)
-    svc.verify_caller({"call_id": "g3", "from_number": MARIA_PHONE}, "1001", "1970-01-01", "2357")
+    svc.verify_caller({"call_id": "g3", "from_number": MARIA_PHONE}, "1001", "1981-02-11", "0000")
     assert "1001" not in store.snapshot()["employee_locks"]
 
 
