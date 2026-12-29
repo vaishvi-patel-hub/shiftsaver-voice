@@ -1,14 +1,229 @@
 {
-  "verifications": {},
-  "calloffs": {},
-  "offers": {},
-  "calls": {},
+  "verifications": {
+    "call_247f4e06e1199d3033803336b59": {
+      "call_id": "call_247f4e06e1199d3033803336b59",
+      "from_number": "+17326065900",
+      "status": "verified",
+      "staff_id": "S001",
+      "employee_id": "1001",
+      "shift_id": "SH040",
+      "failed_attempts": 0,
+      "otp": null,
+      "log": [
+        "identity ok for S001 (caller ID match: True)",
+        "shift SH040 confirmed"
+      ]
+    }
+  },
+  "calloffs": {
+    "co_2dbfa094": {
+      "id": "co_2dbfa094",
+      "confirmation_code": "2813",
+      "shift_id": "SH040",
+      "called_off_by": "S001",
+      "reason": "I'm sick.",
+      "inbound_call_id": "call_247f4e06e1199d3033803336b59",
+      "logged_at": "2026-12-29T15:06:34.699523-05:00",
+      "status": "open",
+      "ranked": [
+        {
+          "staff_id": "S013",
+          "name": "Noor Haddad",
+          "score": 0.9514,
+          "components": {
+            "skill": 1.0,
+            "fatigue": 0.938,
+            "overtime": 1.0,
+            "fairness": 0.8
+          },
+          "reason": "CNA; knows Memory Care; 40h rest since last shift; 16 of 48h this week, no OT; 0 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S014",
+          "name": "Omar Haddad",
+          "score": 0.9514,
+          "components": {
+            "skill": 1.0,
+            "fatigue": 0.938,
+            "overtime": 1.0,
+            "fairness": 0.8
+          },
+          "reason": "CNA; knows Memory Care; 40h rest since last shift; 16 of 48h this week, no OT; 0 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S009",
+          "name": "Emily Nguyen",
+          "score": 0.8952,
+          "components": {
+            "skill": 1.0,
+            "fatigue": 0.938,
+            "overtime": 1.0,
+            "fairness": 0.425
+          },
+          "reason": "CNA; knows Memory Care; 40h rest since last shift; 16 of 48h this week, no OT; 3 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S011",
+          "name": "Maria Santos",
+          "score": 0.8839,
+          "components": {
+            "skill": 0.85,
+            "fatigue": 0.938,
+            "overtime": 1.0,
+            "fairness": 0.7
+          },
+          "reason": "CNA; knows Memory Care; 24h rest since last shift; 24 of 48h this week, no OT; 0 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S002",
+          "name": "James Carter",
+          "score": 0.79,
+          "components": {
+            "skill": 1.0,
+            "fatigue": 0.5,
+            "overtime": 1.0,
+            "fairness": 0.6
+          },
+          "reason": "CNA; knows Memory Care; 8h rest since last shift; 4 days in a row; 32 of 48h this week, no OT; 0 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S003",
+          "name": "Aisha Khan",
+          "score": 0.7664,
+          "components": {
+            "skill": 1.0,
+            "fatigue": 0.938,
+            "overtime": 0.3,
+            "fairness": 0.5
+          },
+          "reason": "CNA; knows Memory Care; 32h rest since last shift; 40 of 56h this week, 8h would be OT; 0 extra shifts in 14 days"
+        },
+        {
+          "staff_id": "S010",
+          "name": "Kevin Brooks",
+          "score": 0.7572,
+          "components": {
+            "skill": 0.36,
+            "fatigue": 1.0,
+            "overtime": 1.0,
+            "fairness": 0.875
+          },
+          "reason": "CNA; new to Memory Care; 64h rest since last shift; 8 of 40h this week, no OT; 0 extra shifts in 14 days"
+        }
+      ],
+      "excluded": [
+        {
+          "staff_id": "S001",
+          "name": "Maria Lopez",
+          "reason": "Is the person who called off"
+        },
+        {
+          "staff_id": "S004",
+          "name": "Robert Chen",
+          "reason": "Would reach 64h in 7 days (hard cap 60h)"
+        },
+        {
+          "staff_id": "S005",
+          "name": "Priya Patel",
+          "reason": "Role is LPN; shift needs CNA"
+        },
+        {
+          "staff_id": "S006",
+          "name": "Daniel Okafor",
+          "reason": "Missing certification: Dementia Care"
+        },
+        {
+          "staff_id": "S007",
+          "name": "Grace Kim",
+          "reason": "Already working Assisted Living Wed 07:00-15:00"
+        },
+        {
+          "staff_id": "S008",
+          "name": "Luis Rivera",
+          "reason": "Marked unavailable that day (time off)"
+        },
+        {
+          "staff_id": "S012",
+          "name": "Tom Santos",
+          "reason": "Not an active employee"
+        }
+      ],
+      "next_index": 1,
+      "offer_call_ids": [
+        "dry_a74bf592f4"
+      ],
+      "dialing": false,
+      "filled_by": null,
+      "filled_at": null
+    }
+  },
+  "offers": {
+    "dry_a74bf592f4": {
+      "call_id": "dry_a74bf592f4",
+      "calloff_id": "co_2dbfa094",
+      "staff_id": "S013",
+      "name": "Noor Haddad",
+      "rank": 1,
+      "placed_at": "2026-12-29T15:06:34.703005-05:00",
+      "outcome": "pending",
+      "detail": ""
+    }
+  },
+  "calls": {
+    "test_call": {
+      "call_id": "test_call",
+      "recorded_at": "2026-12-29T15:05:41.457376-05:00",
+      "direction": "inbound",
+      "call_status": "ongoing",
+      "start_timestamp": 1798574741274,
+      "transcript": ""
+    },
+    "call_247f4e06e1199d3033803336b59": {
+      "call_id": "call_247f4e06e1199d3033803336b59",
+      "recorded_at": "2026-12-29T15:05:46.735751-05:00",
+      "direction": "inbound",
+      "from_number": "+17326065900",
+      "to_number": "+12186169557",
+      "call_status": "ended",
+      "start_timestamp": 1798574746550,
+      "end_timestamp": 1798574804192,
+      "disconnection_reason": "agent_hangup",
+      "transcript": "User: Hello? \nAgent: Maple Grove staffing line, this is Sam. Are you calling about a shift?\nUser: Yes. \nAgent: Can I get your employee ID?\nUser: One zero zero one. \nAgent: And your date of birth?\nUser: February eleventh nineteen eighty one. \nAgent: And your four digit PIN?\nUser: Two three five seven. \nAgent:  One \nAgent: moment while I check thatWhat can I help you with today? \nUser: I wanna call out. \nAgent: Which shift can't you make? Tell me the day and start time.\nUser: Tomorrow at seven AM. \nAgent: Let me \nAgent: check that for you real quick. So, that's the seven AM shift in Memory Care tomorrow. Is that right?\nUser: Yes. \nAgent: Any reason why you can't make it? \nUser: I'm sick. \nAgent: I'm sorry \nAgent: to hear that. Thank you. Your call-off is recorded. Your confirmation code is two eight one three. We're already finding cover. Feel better.\n",
+      "summary": "Maria called to call out of her shift tomorrow at 7 AM in Memory Care because she is sick. The agent verified her identity, logged the call-off, and provided a confirmation code.",
+      "in_voicemail": false
+    },
+    "dry_a74bf592f4": {
+      "call_id": "dry_a74bf592f4",
+      "direction": "outbound",
+      "staff_id": "S013",
+      "calloff_id": "co_2dbfa094",
+      "recorded_at": "2026-12-29T15:06:34.703005-05:00"
+    }
+  },
   "escalations": [],
-  "seen_events": [],
-  "shift_overrides": {},
+  "seen_events": [
+    "call_started:test_call",
+    "call_started:call_247f4e06e1199d3033803336b59",
+    "call_ended:call_247f4e06e1199d3033803336b59",
+    "call_analyzed:call_247f4e06e1199d3033803336b59"
+  ],
+  "shift_overrides": {
+    "SH040": {
+      "status": "open"
+    }
+  },
   "employee_failures": {},
   "employee_locks": {},
-  "sms_outbox": [],
+  "sms_outbox": [
+    {
+      "at": "2026-12-29T15:06:34.701512-05:00",
+      "to": "+17326065900",
+      "kind": "calloff_confirmation",
+      "body": "Maple Grove staffing: your Memory Care shift on Wed Dec 30 at 07:00 AM has been called off. If this wasn't you, call +10000000000 now.",
+      "status": "sent",
+      "provider_id": "console"
+    }
+  ],
   "security_alerts": [],
   "extra_shifts": [],
   "swaps": []

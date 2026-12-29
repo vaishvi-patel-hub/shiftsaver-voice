@@ -309,10 +309,20 @@ def render_schedule(shifts, name):
 
 
 def get(path):
+    url = f"{API.rstrip('/')}{path}"
     try:
-        return httpx.get(f"{API}{path}", timeout=5).json()
-    except httpx.HTTPError:
+        response = httpx.get(url, timeout=5)
+        response.raise_for_status()
+    except httpx.RequestError:
         st.error(f"Cannot reach the backend at {API}. Is uvicorn running?")
+        st.stop()
+    except httpx.HTTPStatusError as exc:
+        st.error(f"Backend returned HTTP {exc.response.status_code} for {path}. Check the backend logs.")
+        st.stop()
+    try:
+        return response.json()
+    except ValueError:
+        st.error(f"Backend returned a non-JSON response for {path}. Check SHIFTSAVER_API and the backend logs.")
         st.stop()
 
 
