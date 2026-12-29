@@ -119,7 +119,7 @@ class Store:
         _check_shifts(raw, self.staff)
         self._base_shifts = resolve_shifts(raw, self.anchor, tz)
         self.state_dir.mkdir(parents=True, exist_ok=True)
-        if not self.state_file.exists():
+        if not self.state_file.exists() or self.state_file.stat().st_size == 0:
             self._write(json.loads(json.dumps(EMPTY_STATE)))
 
     def _with_local_phones(self, raw: list[dict]) -> list[dict]:
@@ -163,7 +163,8 @@ class Store:
 
     # ---- state file -----------------------------------------------------------
     def _read(self) -> dict:
-        state = json.loads(self.state_file.read_text())
+        raw = self.state_file.read_text()
+        state = json.loads(raw) if raw.strip() else json.loads(json.dumps(EMPTY_STATE))
         for k, v in EMPTY_STATE.items():
             state.setdefault(k, json.loads(json.dumps(v)))
         return state
