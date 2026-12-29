@@ -3,8 +3,8 @@
 Policy (config/policy.yaml), in the order a call goes through it:
   1. Employee lock: an employee ID with too many failures across calls is locked
      until a supervisor unlocks it. Stops slow guessing over many calls.
-  2. Something they know: employee ID + date of birth + a 4-digit PIN.
-     ID and date of birth are easy to find out; the PIN is private and stored hashed.
+  2. Record lookup: employee ID. Verification requires matching date of birth
+     and a private, hashed 4-digit PIN. DOB is not sufficient on its own.
   3. Something they have: caller ID matching the number on file. Caller ID can be
      faked, so it is never enough alone. If it does not match (or the policy says
      "always"), a one-time code is texted to the number ON FILE, never to the caller.
@@ -28,12 +28,10 @@ def normalise_phone(p: Optional[str]) -> str:
     return digits[-10:]  # compare the last 10 digits (US numbers)
 
 
-def normalise_dob(s: str) -> Optional[str]:
-    """Accept 1981-02-11, 02/11/1981 or 1981/02/11. The LLM is told to send YYYY-MM-DD."""
-    s = s.strip()
+def normalise_dob(value: str) -> Optional[str]:
     for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y/%m/%d", "%m-%d-%Y"):
         try:
-            return datetime.strptime(s, fmt).date().isoformat()
+            return datetime.strptime(value.strip(), fmt).date().isoformat()
         except ValueError:
             continue
     return None
@@ -85,7 +83,7 @@ def check_identity(session: dict, state: dict, staff: list[Staff], employee_id: 
         return "locked", "employee"
     person = next((s for s in staff if s.employee_id == emp), None)
     dob_ok = person is not None and normalise_dob(dob) == person.date_of_birth
-    pin_ok = (not v["require_pin"]) or (person is not None and pin_matches(person.id, pin, person.pin_hash))
+    pin_ok = person is not None and pin_matches(person.id, pin, person.pin_hash)
     active = person is not None and person.status == "active"
     callerid_ok = person is not None and normalise_phone(person.phone) == normalise_phone(session["from_number"])
 

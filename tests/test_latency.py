@@ -39,3 +39,24 @@ def test_logging_a_call_off_never_waits_for_a_dial(service, dialer):
     result, calloff_id = service.log_call_off(call, "sick")
     assert result["logged"] and calloff_id
     assert dialer.calls == []
+
+
+def test_every_contract_function_emits_a_timing_event(client):
+    from tests.test_contracts import CONTRACT, contracted_call
+
+    args = {
+        "verify_caller": MARIA, "verify_code": {"code": "123456"},
+        "get_shift": {"shift_date": "2027-01-14", "start_time": "07:00"},
+        "log_call_off": {"reason": "sick"}, "accept_shift": {},
+        "decline_shift": {"reason": "busy"}, "check_open_offer": {}, "accept_callback_offer": {},
+        "cancel_booking": {"shift_date": "2027-01-14", "start_time": "07:00"},
+        "swap_shifts": {"my_shift_date": "2027-01-14", "my_start_time": "07:00",
+                        "other_employee_id": "1002", "other_shift_date": "2027-01-15",
+                        "other_start_time": "07:00"},
+    }
+    for name in CONTRACT["x-functions"]:
+        contracted_call(client, name, args[name], call_id=f"timing-{name}")
+    events = client.get("/api/latency").json()["functions"]
+    assert {event["function"] for event in events} == set(CONTRACT["x-functions"])
+    assert len(events) == len(CONTRACT["x-functions"])
+    assert all(event["duration_ms"] >= 0 and event["call_id"].startswith("timing-") for event in events)

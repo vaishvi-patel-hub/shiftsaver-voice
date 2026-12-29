@@ -1,4 +1,6 @@
 """Caller verification: the attacks we expect, pinned down as tests."""
+import pytest
+
 from tests.conftest import fn
 
 GOOD = {"employee_id": "1001", "date_of_birth": "1981-02-11", "pin": "2357"}   # Maria Lopez (S001)
@@ -29,13 +31,13 @@ def test_call_off_cannot_be_logged_by_skipping_the_checks(client, dialer):
 
 
 def test_two_failures_lock_the_call_and_escalate(client, service, dialer):
-    fn(client, "verify_caller", {"employee_id": "1001", "date_of_birth": "1990-01-01"})
-    r = fn(client, "verify_caller", {"employee_id": "1001", "date_of_birth": "1990-01-01"}).json()
+    fn(client, "verify_caller", {**GOOD, "pin": "0000"})
+    r = fn(client, "verify_caller", {**GOOD, "pin": "0000"}).json()
     assert r["locked"] is True
     r = fn(client, "verify_caller", GOOD).json()            # even the right answer is too late now
     assert r["verified"] is False
     assert service.store.snapshot()["escalations"]
-    assert dialer.calls[-1]["agent"] == "agent_sup"           # the supervisor was phoned
+    assert dialer.calls[-1]["agent"] == "agent_out"           # supervisor alerts reuse the outbound agent
 
 
 def test_wrong_shift_does_not_verify(client):
@@ -64,3 +66,33 @@ def test_failed_correction_does_not_leave_the_first_shift_loggable(client, diale
     fn(client, "get_shift", {"shift_date": "2027-01-14", "start_time": "07:00"})
     fn(client, "get_shift", {"shift_date": "2027-01-15", "start_time": "07:00"})  # not hers
     assert fn(client, "log_call_off", {"reason": "x"}).json()["logged"] is False
+
+
+@pytest.mark.parametrize("dob", [None, "", "1970-01-01", "not a date", "1981-02-30"])
+def test_missing_wrong_or_invalid_birth_date_is_refused(client, dob):
+    args = {**GOOD, "date_of_birth": dob}
+    if dob is None:
+        args.pop("date_of_birth")
+    result = fn(client, "verify_caller", args).json()
+    assert result["verified"] is False
+    assert "first_name" not in result
+    assert fn(client, "get_shift", {"shift_date": "2027-01-14", "start_time": "07:00"}).json()["found"] is False
+
+
+@pytest.mark.parametrize("dob", ["1981-02-11", "02/11/1981", "1981/02/11", " 02-11-1981 "])
+def test_matching_birth_date_formats_are_accepted(client, dob):
+    assert fn(client, "verify_caller", {**GOOD, "date_of_birth": dob}).json()["verified"] is True
+
+
+def test_birth_date_does_not_replace_pin(client, service):
+    service.policy["verification"]["require_pin"] = False
+    assert fn(client, "verify_caller", {"employee_id": "1001", "date_of_birth": GOOD["date_of_birth"]},
+              call_id="dob_only").json()["verified"] is False
+
+
+def test_wrong_birth_date_counts_toward_call_lockout(client, service):
+    args = {**GOOD, "date_of_birth": "1970-01-01"}
+    assert fn(client, "verify_caller", args).json()["locked"] is False
+    assert fn(client, "verify_caller", args).json()["locked"] is True
+    assert fn(client, "verify_caller", GOOD).json()["verified"] is False
+    assert service.store.snapshot()["escalations"]

@@ -95,7 +95,7 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
 
     # Skill fit: role and certification are the floor; unit familiarity and acuity rank.
     knows_unit = shift.unit in person.units
-    acuity_ok = person.acuity_level >= shift.acuity
+    acuity_ok = person.max_acuity >= shift.acuity
     skill = 0.7 * (1.0 if knows_unit else 0.3) + 0.3 * (1.0 if acuity_ok else 0.5)
     why.append(f"knows {shift.unit}" if knows_unit else f"new to {shift.unit}")
 

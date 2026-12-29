@@ -35,11 +35,11 @@ def test_ranking_is_deterministic(store, cfg):
     assert [c.model_dump() for c in a] == [c.model_dump() for c in b]
 
 
-def test_tired_but_legal_worker_ranks_below_rested_colleagues(store, cfg):
+def test_minimum_rest_worker_ranks_below_rested_colleagues(store, cfg):
     ranked, _ = rank(store, cfg)
     order = ids(ranked)
-    assert "S002" in order                                   # 8h rest is legal...
-    assert order.index("S002") > order.index("S009")         # ...but he should not be first
+    assert "S002" in order
+    assert order.index("S002") > order.index("S009")
     assert order.index("S002") > order.index("S011")
 
 
@@ -69,6 +69,14 @@ def test_stricter_rest_rule_removes_the_tired_worker(store, cfg):
     assert any(e.staff_id == "S002" and "rest" in e.reason for e in excluded)
 
 
+def test_minimum_rest_boundary_is_inclusive(cfg):
+    minimum = cfg["hard_constraints"]["min_rest_hours"]
+    previous = _shift("previous", start=TARGET.start - timedelta(hours=minimum + 8), staff="P1")
+    assert hard_constraint_failure(TARGET, _person(), [previous], cfg, NOW.date()) is None
+    previous = previous.model_copy(update={"end": previous.end + timedelta(minutes=1)})
+    assert "rest" in hard_constraint_failure(TARGET, _person(), [previous], cfg, NOW.date())
+
+
 def test_weights_live_in_config(store, cfg):
     no_skill = copy.deepcopy(cfg)
     no_skill["weights"]["skill"] = 0
@@ -80,6 +88,14 @@ def test_weights_live_in_config(store, cfg):
 def test_every_candidate_has_a_reason(store, cfg):
     ranked, _ = rank(store, cfg)
     assert ranked and all(c.reason for c in ranked)
+
+
+def test_hourly_rate_does_not_affect_ranking(store, cfg):
+    before, _ = rank(store, cfg)
+    store.staff = [person.model_copy(update={"hourly_rate": 1000 if person.id == "S013" else 1})
+                   for person in store.staff]
+    after, _ = rank(store, cfg)
+    assert [candidate.model_dump() for candidate in after] == [candidate.model_dump() for candidate in before]
 
 
 # ---- one test per hard constraint, on a minimal synthetic roster -------------------------
@@ -95,7 +111,7 @@ from app.ranking import hard_constraint_failure
 def _person(**kw):
     base = dict(id="P1", employee_id="9", first_name="Pat", last_name="One", phone="+15550100099",
                 date_of_birth="1990-01-01", role="CNA", certifications=["Dementia Care"], units=["Memory Care"],
-                acuity_level=3, desired_weekly_hours=40, max_weekly_hours=48, hourly_rate=20.0)
+                max_acuity=3, desired_weekly_hours=40, max_weekly_hours=48, hourly_rate=20.0)
     return Staff(**{**base, **kw})
 
 
