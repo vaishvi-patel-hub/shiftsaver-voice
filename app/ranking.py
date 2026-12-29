@@ -8,8 +8,9 @@ rank_candidates() is a pure function: same shift, roster, schedule, time and con
 always give the same answer. Every candidate carries a plain-English reason string.
 """
 from datetime import date, datetime, timedelta
-from typing import Optional
+from typing import Optional, Sequence
 
+from .config import load_yaml
 from .models import Candidate, Excluded, Shift, Staff
 
 
@@ -90,7 +91,7 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
                     pickups: list[datetime]) -> tuple[dict[str, float], list[str]]:
     """Each component is 0..1, where 1 is best. Returns (components, reason fragments)."""
     theirs = _their_shifts(person.id, schedule, shift.id)
-    why: list[str] = []
+    why: list[str] = [person.role]
 
     # Skill fit: role and certification are the floor; unit familiarity and acuity rank.
     knows_unit = shift.unit in person.units
@@ -119,11 +120,11 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
     ot_hours = max(0.0, projected - oc["threshold_hours"])
     if ot_hours == 0:
         overtime = 1.0
-        why.append(f"{week:.0f}h this week, no OT")
+        why.append(f"{week:.0f} of {cap:.0f}h this week, no OT")
     else:
         room = max(1.0, cap - oc["threshold_hours"])
         overtime = max(0.0, 0.6 - 0.6 * ot_hours / room)  # any OT drops below every no-OT option
-        why.append(f"{week:.0f}h this week, {ot_hours:.0f}h would be OT")
+        why.append(f"{week:.0f} of {cap:.0f}h this week, {ot_hours:.0f}h would be OT")
 
     # Fairness: whose turn is it?
     fa = cfg["fairness"]
@@ -137,15 +138,23 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
     return comps, why
 
 
-def rank_candidates(shift: Shift, staff: list[Staff], schedule: list[Shift], now: datetime, cfg: dict,
-                    *, pickups: Optional[dict[str, list[datetime]]] = None,
+def rank_candidates(shift: Shift, staff: list[Staff], now: datetime, *,
+                    schedule: Sequence[Shift] = (), cfg: Optional[dict] = None,
+                    pickups: Optional[dict[str, list[datetime]]] = None,
                     anchor: Optional[date] = None) -> tuple[list[Candidate], list[Excluded]]:
-    """Return (ranked candidates best-first, excluded people with reasons)."""
+    """Return (ranked candidates best-first, excluded people with reasons).
+
+    The PDF contract is rank_candidates(shift, staff, now). The keyword-only extras are
+    optional: the week's schedule (for rest, overlap and hours), recent pickups (fairness),
+    a config override (default: config/ranking.yaml) and the day that day offsets count from.
+    """
+    cfg = cfg if cfg is not None else load_yaml("ranking.yaml")
+    schedule = list(schedule)
     pickups = pickups or {}
     anchor = anchor or now.date()
     weights = cfg["weights"]
     total_w = sum(weights.values()) or 1.0
-    ranked, excluded = [], []
+    ranked, excluded, tiebreak = [], [], {}
     for person in sorted(staff, key=lambda p: p.id):
         fail = hard_constraint_failure(shift, person, schedule, cfg, anchor)
         if fail:
@@ -153,7 +162,11 @@ def rank_candidates(shift: Shift, staff: list[Staff], schedule: list[Shift], now
             continue
         comps, why = score_candidate(shift, person, schedule, now, cfg, pickups.get(person.id, []))
         score = sum(weights[k] * comps[k] for k in weights) / total_w
+        # Equal scores: whoever has had fewer recent extra shifts, then fewer hours this week, goes first.
+        recent = [p for p in pickups.get(person.id, [])
+                  if now - timedelta(days=cfg["fairness"]["pickup_window_days"]) <= p <= now]
+        tiebreak[person.id] = (len(recent), rolling_week_hours(shift, _their_shifts(person.id, schedule, shift.id)))
         ranked.append(Candidate(staff_id=person.id, name=person.full_name, score=round(score, 4),
                                 components=comps, reason="; ".join(why)))
-    ranked.sort(key=lambda c: (-c.score, c.staff_id))  # staff_id breaks ties deterministically
+    ranked.sort(key=lambda c: (-c.score, *tiebreak[c.staff_id], c.staff_id))  # id only as the last resort
     return ranked, excluded

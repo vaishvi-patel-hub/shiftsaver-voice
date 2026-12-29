@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 data/state/
 .DS_Store
+data/staff.local.json
