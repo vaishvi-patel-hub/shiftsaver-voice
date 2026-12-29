@@ -1,11 +1,11 @@
 # Caller verification, security and escalation policy (see the guide).
 verification:
-  require_pin: true               # a 4-digit PIN only the employee knows (stored hashed)
+  # Matching DOB and a private, hashed 4-digit PIN are always required.
   # One-time code texted to the number ON FILE (never to the calling number):
   #   off                     - never
   #   on_caller_id_mismatch   - only when calling from a number that is not on file (default)
   #   always                  - every call; also defeats caller-ID spoofing
-  otp: off
+  otp: on_caller_id_mismatch
   otp_length: 6
   otp_ttl_minutes: 5
   max_failed_attempts: 2          # per call: after this many failures the call is locked and escalated
@@ -29,6 +29,7 @@ security:
     - calling for
 dispatch:
   max_offers_per_calloff: 6       # stop dialling after this many people and escalate
+  max_declines_per_day: 2         # distinct call-offs declined; resets at community-local midnight
   escalate_minutes_before_shift: 60  # if the shift starts sooner than this and is still open, escalate
   retry_no_answer: true           # when the list runs out, call "no answer" and "busy" people once more
   cancel_cutoff_hours: 4          # a picked-up shift can be given back until this long before it starts

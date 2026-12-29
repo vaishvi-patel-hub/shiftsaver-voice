@@ -1,6 +1,6 @@
 # Ranking configuration. Change weights here, never in code.
 hard_constraints:
-  min_rest_hours: 8          # minimum gap between the end of one shift and the start of the next
+  min_rest_hours: 8          # inclusive minimum: exactly 8h passes; less than 8h fails
   hard_weekly_cap_hours: 60  # nobody may exceed this in the rolling 7 days, whatever their own limit
 weights:                     # relative importance; they do not need to add up to 1
   skill: 0.35
