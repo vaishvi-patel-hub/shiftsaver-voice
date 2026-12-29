@@ -92,17 +92,17 @@ As an authorized supervisor, I want to inspect a selected case and its confirmed
 
 - **FR-001**: The dashboard MUST be implemented using Streamlit and MUST NOT present a built-in username/password or sign-in screen.
 - **FR-002**: The dashboard MUST be read-only for CoverageCase and CallOff data; it MUST NOT create, change, or delete these records.
-- **FR-003**: The dashboard MUST retrieve data through an authorized backend interface and MUST NOT connect directly to or read the SQLite database file.
+- **FR-003**: The dashboard MUST retrieve data through an authorized backend API interface.
 - **FR-004**: A deployment without an in-dashboard login MUST be reachable only from a trusted local/private network, VPN, or explicitly allowlisted source IP at the network or reverse-proxy boundary. The dashboard MUST NOT be publicly reachable without an authentication screen or other approved access control.
 - **FR-005**: The dashboard MUST provide a coverage-case view that includes one row per CoverageCase and presents the case state and opened/updated times.
 - **FR-006**: The dashboard MUST support filtering coverage cases by the defined state values and a user-selected range of `opened_at` timestamps; it MUST identify the active filters and matching result count.
-- **FR-007**: The dashboard MUST provide a distinct confirmed-call-off view based on persisted CallOff records and their related CoverageCase records.
+- **FR-007**: The dashboard MUST provide a distinct confirmed-call-off view based on API-returned CallOff records and their related CoverageCase records.
 - **FR-008**: A CoverageCase without a related CallOff MUST NOT appear as a confirmed absence. The dashboard MUST clearly distinguish interaction/case state from confirmed CallOff state.
 - **FR-009**: The dashboard MUST show nullable employee and shift references as unavailable when not yet assigned or confirmed and MUST NOT infer missing references.
 - **FR-010**: The dashboard MUST show an escalation indicator for `needs_review` and `escalated` cases but MUST NOT return or display raw free-form `escalation_reason` text.
 - **FR-011**: CallOff details MUST include only the confirmed CallOff identifier, related case, original employee and shift identifiers, optional controlled reason category, and confirmation timestamp. The dashboard MUST NOT expose the CallOff `idempotency_key` or employee names/codes.
 - **FR-012**: The dashboard MUST NOT display or log employee phone numbers, credentials, raw transcripts, request bodies, idempotency keys, or unrelated employee records.
-- **FR-013**: Timestamps MUST be treated as UTC instants in storage and displayed using the configured Carecenter timezone; the interface MUST identify the timezone used.
+- **FR-013**: Timestamps MUST be treated as UTC instants and displayed using the configured Carecenter timezone; the interface MUST identify the timezone used.
 - **FR-014**: The dashboard MUST provide an explicit refresh action or equivalent mechanism and MUST show when the displayed data was last successfully loaded.
 - **FR-015**: If the backend is unavailable, access is denied, or returned data is invalid, the dashboard MUST show a clear error or unavailable state and MUST NOT imply that stale or partial data is current.
 - **FR-016**: Dashboard projections MUST preserve the one-to-one CoverageCase-to-CallOff relationship and MUST not create a CallOff to fill missing data.
@@ -156,7 +156,7 @@ The CoverageCase and CallOff model constraints and workflow semantics are author
 ## Assumptions
 
 - The dashboard is an operational read-only view, not a workflow control surface; changes remain the responsibility of authorized backend operations and human procedures.
-- The source of truth is the existing shared coverage data model. In the current repository's SQLite schema the CoverageCase employee foreign key is `staff_id`; `caretaker_id` in a dashboard projection refers to that same employee identity.
+- The source of truth is the existing shared coverage data model accessible through the API. In the current repository's implementation, the CoverageCase employee foreign key is `staff_id`; `caretaker_id` in a dashboard projection refers to that same employee identity.
 - The API/data interface needed to provide dashboard projections may need to be added; this specification does not assume the caretaker CRUD API already exposes coverage cases or call-offs.
 - A missing in-dashboard login screen does not mean public access. Deployment uses a trusted private network/VPN or source-IP allowlist; this dashboard does not rely on an upstream login gateway.
 - Dashboard rows show opaque staff and shift IDs only, not employee names or codes.

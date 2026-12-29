@@ -25,7 +25,7 @@
 - [x] T006 Implement privacy-filtered Pydantic response schemas in `src/shiftsaver_voice_api/schemas/coverage.py` for CoverageCase summaries, CallOff summaries, and case detail with an optional persisted CallOff.
 - [x] T007 [P] Write dashboard configuration tests in `tests/unit/test_dashboard_configuration.py` proving missing API base URL or service key fails clearly and never falls back to public or unauthenticated access.
 
-**Checkpoint**: Dashboard client, shared schemas, and service-key authorization behavior are ready; the dashboard has no login form and does not access SQLite.
+**Checkpoint**: Dashboard client, shared schemas, and service-key authorization behavior are ready; the dashboard reads from the API without direct database access.
 
 ---
 
@@ -38,18 +38,18 @@
 ### Tests for User Story 1
 
 - [x] T008 [P] [US1] Write GET contract tests in `tests/contract/test_coverage_dashboard_api.py` for `/coverage-cases`, service/admin authorization, state and time filters, response shape, invalid filters, and sensitive-field exclusion.
-- [x] T009 [P] [US1] Write SQLite integration tests in `tests/integration/test_coverage_dashboard_queries.py` for complete case listing, optional CallOff detection, no duplicate rows, nullable staff/shift references, `opened_at` filter boundaries, and UTC timestamps.
+- [x] T009 [P] [US1] Write API integration tests in `tests/integration/test_coverage_dashboard_queries.py` for complete case listing, optional CallOff detection, no duplicate rows, nullable staff/shift references, `opened_at` filter boundaries, and UTC timestamps.
 - [x] T010 [P] [US1] Write Streamlit view tests in `tests/unit/test_dashboard_cases_view.py` for all case states, active filters/counts, timezone labels, refresh timestamp, no-CallOff labeling, and backend error state.
 
 ### Implementation for User Story 1
 
-- [x] T011 [US1] Implement privacy-limited CoverageCase queries and optional CallOff existence lookup in `src/shiftsaver_voice_api/repositories/coverage.py`; select only projection fields and never select source keys, provider IDs, phone numbers, or raw escalation reasons.
-- [x] T012 [US1] Implement case-list filtering, projection mapping, and read audit orchestration in `src/shiftsaver_voice_api/services/coverage.py`; derive `has_confirmed_call_off` only from a persisted CallOff and convert malformed stored data into an explicit safe error.
+- [x] T011 [US1] Implement privacy-limited CoverageCase queries in the API and optional CallOff existence lookup; select only projection fields and never select source keys, provider IDs, phone numbers, or raw escalation reasons.
+- [x] T012 [US1] Implement case-list filtering, projection mapping, and read orchestration in the backend service; derive `has_confirmed_call_off` only from an API-returned CallOff and convert malformed returned data into an explicit safe error.
 - [x] T013 [US1] Implement `GET /coverage-cases` in `src/shiftsaver_voice_api/api/coverage.py` using the existing service-or-administrator GET dependency and contract in `specs/003-caretaker-record-ui/contracts/dashboard-api.openapi.json`.
 - [x] T014 [US1] Implement the case list, state/time filters, explicit refresh, last-successful-load time, and safe unavailable state in `src/shiftsaver_voice_api/dashboard/views/cases.py`.
 - [x] T015 [US1] Integrate the cases view into `src/shiftsaver_voice_api/dashboard/app.py` without adding a login screen or exposing API credentials to rendered UI.
 
-**Checkpoint**: US1 independently displays all persisted cases and never treats a case without a CallOff as a confirmed absence.
+**Checkpoint**: US1 independently displays all API-returned cases and never treats a case without a CallOff as a confirmed absence.
 
 ---
 
@@ -62,17 +62,17 @@
 ### Tests for User Story 2
 
 - [x] T016 [P] [US2] Add contract tests in `tests/contract/test_coverage_dashboard_api.py` for `GET /call-offs`, its filters, response fields, service/admin permissions, and exclusion of `idempotency_key` and unrelated employee information.
-- [x] T017 [P] [US2] Add integration tests in `tests/integration/test_coverage_dashboard_queries.py` for CallOff-to-case uniqueness, employee/shift reference consistency, missing or inconsistent linked data, filtering, and confirmed timestamp handling.
+- [x] T017 [P] [US2] Add API integration tests in `tests/integration/test_coverage_dashboard_queries.py` for CallOff-to-case uniqueness, employee/shift reference consistency, missing or inconsistent linked data, filtering, and confirmed timestamp handling.
 - [x] T018 [P] [US2] Write confirmed-call-off view tests in `tests/unit/test_dashboard_call_offs_view.py` proving only API-returned CallOff records are rendered and controlled reason categories follow the display policy.
 
 ### Implementation for User Story 2
 
-- [x] T019 [US2] Implement read-only CallOff queries in `src/shiftsaver_voice_api/repositories/coverage.py`, joined to the related CoverageCase and limited to the approved projection fields.
-- [x] T020 [US2] Implement CallOff identity/relationship validation and safe response mapping in `src/shiftsaver_voice_api/services/coverage.py`; never infer a CallOff from case state or repair inconsistent stored references.
+- [x] T019 [US2] Implement read-only CallOff queries in the backend API, joined to the related CoverageCase and limited to the approved projection fields.
+- [x] T020 [US2] Implement CallOff identity/relationship validation and safe response mapping in the backend service; never infer a CallOff from case state or repair inconsistent returned references.
 - [x] T021 [US2] Implement `GET /call-offs` in `src/shiftsaver_voice_api/api/coverage.py` using the existing GET authorization dependency and documented contract.
 - [x] T022 [US2] Implement the separate confirmed-call-off view in `src/shiftsaver_voice_api/dashboard/views/call_offs.py` and connect it to the shared Streamlit app.
 
-**Checkpoint**: US2 independently lists confirmed absences from persisted CallOff records only.
+**Checkpoint**: US2 independently lists confirmed absences from API-returned CallOff records only.
 
 ---
 
@@ -85,17 +85,17 @@
 ### Tests for User Story 3
 
 - [x] T023 [P] [US3] Add contract tests in `tests/contract/test_coverage_dashboard_api.py` for `GET /coverage-cases/{case_id}`, not-found behavior, optional `call_off: null`, escalation indicator, and response redaction.
-- [x] T024 [P] [US3] Add case-detail projection integration tests in `tests/integration/test_coverage_dashboard_queries.py` for left-join behavior, matching case/CallOff/staff/shift references, nullable fields, timestamps, and inconsistent linked data.
+- [x] T024 [P] [US3] Add case-detail projection API integration tests in `tests/integration/test_coverage_dashboard_queries.py` for joined behavior, matching case/CallOff/staff/shift references, nullable fields, timestamps, and inconsistent linked data.
 - [x] T025 [P] [US3] Write detail-view tests in `tests/unit/test_dashboard_case_detail_view.py` for escalation indicators without raw reasons, unavailable nullable references, optional CallOff display, and explicit load errors.
 
 ### Implementation for User Story 3
 
-- [x] T026 [US3] Implement a single-case repository query in `src/shiftsaver_voice_api/repositories/coverage.py` that returns the case and at most its unique related CallOff.
-- [x] T027 [US3] Implement case detail projection and safe not-found/inconsistent-data handling in `src/shiftsaver_voice_api/services/coverage.py`.
+- [x] T026 [US3] Implement a single-case API query that returns the case and at most its unique related CallOff through the backend.
+- [x] T027 [US3] Implement case detail projection and safe not-found/inconsistent-data handling in the backend service.
 - [x] T028 [US3] Implement `GET /coverage-cases/{case_id}` in `src/shiftsaver_voice_api/api/coverage.py` and match the OpenAPI contract.
 - [x] T029 [US3] Implement the selected-case detail view in `src/shiftsaver_voice_api/dashboard/views/case_detail.py` and connect case selection/navigation in `src/shiftsaver_voice_api/dashboard/app.py`.
 
-**Checkpoint**: US3 displays persisted case detail and an optional persisted CallOff without inventing fields or exposing prohibited data.
+**Checkpoint**: US3 displays API-returned case detail and an optional API-returned CallOff without inventing fields or exposing prohibited data.
 
 ---
 
@@ -103,12 +103,12 @@
 
 **Purpose**: Verify the full dashboard workflow, API contract, privacy guarantees, and deployment boundary.
 
-- [x] T030 [P] Add end-to-end dashboard tests in `tests/e2e/test_coverage_dashboard.py` using a temporary SQLite database, FastAPI test app, synthetic cases, and Streamlit test tooling.
+- [x] T030 [P] Add end-to-end dashboard tests in `tests/e2e/test_coverage_dashboard.py` using synthetic data, FastAPI test app, and Streamlit test tooling.
 - [x] T031 [P] Add OpenAPI conformance checks in `tests/contract/test_coverage_dashboard_api.py` for all three documented GET routes, API-key requirements, response schemas, and error status codes in `specs/003-caretaker-record-ui/contracts/dashboard-api.openapi.json`.
 - [x] T032 Verify via response, rendered-view, and log tests that API keys, employee names/codes, phone numbers, source-event keys, idempotency keys, raw escalation text, transcripts, and request bodies are not exposed.
 - [ ] T033 Verify the deployed Streamlit listener and Nginx/security-group configuration restrict dashboard access to a private network/VPN or explicit source-IP allowlist; confirm no public unauthenticated route reaches the dashboard.
 - [x] T034 Update `specs/003-caretaker-record-ui/quickstart.md` with final configuration and execute its local steps using synthetic data.
-- [x] T035 Run the full Python test suite, validate the API contract, and verify SQLite remains the sole source of truth with no dashboard direct-file access.
+- [x] T035 Run the full Python test suite, validate the API contract, and verify the dashboard reads from the API without direct database access.
 - [x] T036 Add an explicit local-only synthetic-data seed command that populates all case states and persisted CallOff examples without adding dashboard write actions.
 
 > T033 remains open until the actual EC2 Nginx and security-group boundary is
@@ -134,7 +134,7 @@
 ### Within Each User Story
 
 - Write and run the focused contract, integration, and view tests before implementation; verify the tests fail for the missing behavior.
-- Implement SQLite query/projection, then service behavior, then FastAPI route, then Streamlit view integration.
+- Implement API query/projection, then service behavior, then FastAPI route, then Streamlit view integration.
 - Preserve existing `staff_id` identity and use only synthetic data.
 - Keep each story independently testable before proceeding to the next.
 
@@ -147,7 +147,7 @@
 1. Complete dependency and module setup.
 2. Complete shared API client, response schemas, and service-key authorization checks.
 3. Implement US1 case listing and independently validate the no-CallOff behavior.
-4. Implement US2 confirmed CallOff list and validate that only persisted CallOff records appear.
+4. Implement US2 confirmed CallOff list and validate that only API-returned CallOff records appear.
 5. Implement US3 selected-case details and safe handling of nullable/mismatched links.
 6. Validate the full workflow and trusted deployment boundary before any non-synthetic use.
 
@@ -155,6 +155,6 @@
 
 - `[P]` marks work in separate files with no unmet prerequisites; do not parallelize tasks that edit the same shared source file.
 - Tests are required by the project constitution even though the generic task template marks tests optional.
-- Dashboard reads are API-only; no view or Streamlit code may open the SQLite database.
+- Dashboard reads are API-only; no view or Streamlit code may access the database directly.
 - The service API key remains server-side and must not be sent to browser-rendered code.
 - The no-login-screen requirement is not authorization; do not expose the dashboard publicly without the approved private network/VPN or source-IP allowlist.

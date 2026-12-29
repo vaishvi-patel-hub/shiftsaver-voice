@@ -300,8 +300,8 @@ Also support `FAILED_REVIEW` for incomplete verification or cases requiring huma
 
 The API requires Python 3.12 and the environment variables documented in the
 [caretaker API quickstart](./my-project/specs/002-caretaker-record-api/quickstart.md).
-Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
-8000 publicly or send API keys over plain HTTP.
+Keep Uvicorn bound to loopback and use ngrok tunneling for secure remote access.
+Do not expose port 8000 publicly or send API keys over plain HTTP.
 
 1. **Connect to the Ubuntu instance.** Restrict the EC2 security group's SSH
    rule to your administrator IP before connecting:
@@ -315,7 +315,7 @@ Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
 
    ```bash
    sudo apt update
-   sudo apt install -y git nginx
+   sudo apt install -y git
    sudo adduser --system --group --home /opt/shiftsaver-voice --shell /usr/sbin/nologin shiftsaver
    ```
 
@@ -337,26 +337,13 @@ Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
    sudo -u shiftsaver -H sh -c 'cd /opt/shiftsaver-voice/repo/my-project && /opt/shiftsaver-voice/.local/bin/uv sync --locked --no-dev'
    ```
 
-4. **Create private runtime configuration and database storage.** Create
+4. **Create private runtime configuration.** Create
    distinct, randomly generated service and administrator API keys. Do not use
    the example keys from development or commit secrets:
 
    ```bash
-   sudo install -d -o shiftsaver -g shiftsaver -m 0700 /var/lib/shiftsaver-voice
    sudo install -o root -g shiftsaver -m 0640 /dev/null /etc/shiftsaver-voice.env
    sudoedit /etc/shiftsaver-voice.env
-   ```
-
-   Add the following to the environment file, replacing the demonstration
-   identity and key placeholders with approved values:
-
-   ```ini
-   CARETAKER_DATABASE_PATH=/var/lib/shiftsaver-voice/caretaker.sqlite3
-   CARETAKER_CARECENTER_ID=demo-carecenter-001
-   CARETAKER_CARECENTER_DISPLAY_NAME=Demo Carecenter
-   CARETAKER_CARECENTER_TIMEZONE=UTC
-   CARETAKER_SERVICE_API_KEY=<unique-random-service-key>
-   CARETAKER_ADMIN_API_KEY=<different-unique-random-admin-key>
    ```
 
    `UTC` and the demo identity are for synthetic demonstrations only. Obtain
@@ -385,7 +372,6 @@ Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
    PrivateTmp=true
    ProtectSystem=strict
    ProtectHome=true
-   ReadWritePaths=/var/lib/shiftsaver-voice
 
    [Install]
    WantedBy=multi-user.target
@@ -400,43 +386,7 @@ Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
    curl --fail http://127.0.0.1:8000/openapi.json
    ```
 
-6. **Proxy through Nginx and enable HTTPS.** In the existing Nginx site, verify
-   the `server_name` and proxy configuration. The location should proxy to
-   `http://127.0.0.1:8000`, not to a publicly bound Uvicorn port:
-
-   ```nginx
-   location / {
-       proxy_pass http://127.0.0.1:8000;
-       proxy_set_header Host $host;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
-   }
-   ```
-
-   Configure Nginx access logs to omit query strings because lookup URLs can
-   contain employee phone numbers. Use a custom `log_format` that records
-   `$uri` (not `$request` or `$request_uri`), or disable access logging for this
-   site. Never log API-key headers or request bodies. Test and reload Nginx:
-
-   ```bash
-   sudo nginx -t
-   sudo systemctl reload nginx
-   ```
-
-   Use a DNS name you control that points to the EC2 instance, then install a
-   trusted TLS certificate for that name. For example, after setting
-   `api.example.com` to resolve to the instance:
-
-   ```bash
-   sudo apt install -y certbot python3-certbot-nginx
-   sudo certbot --nginx -d api.example.com
-   ```
-
-   The default `ec2-18-220-248-57.us-east-2.compute.amazonaws.com` hostname is
-   not a substitute for a domain you control. Allow inbound 443 and, if needed
-   for certificate issuance and HTTP-to-HTTPS redirects, 80; keep 8000 closed.
-   Restrict inbound SSH to administrator IPs. Do not send API keys or employee
-   data over the public port-80 HTTP connection.
+6. **Secure remote access with ngrok.** For remote access to the API, use ngrok tunneling (see Section 15). Keep the API bound to loopback (`127.0.0.1:8000`) and do not expose it directly to the public internet. Use ngrok's authentication and security features to protect the public tunnel URL.
 
 7. **Verify the deployment** with synthetic records and the service/admin
    keys, following the create and lookup examples in the quickstart. Check
@@ -447,17 +397,88 @@ Keep Uvicorn bound to loopback and let Nginx proxy requests. Do not expose port
 
 The read-only Streamlit dashboard is available at
 [`my-project/specs/003-caretaker-record-ui/quickstart.md`](./my-project/specs/003-caretaker-record-ui/quickstart.md).
-It calls the FastAPI service and does not access SQLite directly. The dashboard
-has no login screen; its API service key stays in the server environment.
+The dashboard has no login screen; its API service key stays in the server environment.
 
-For local development, bind Streamlit to `127.0.0.1`. For remote access, keep
-the Streamlit listener private and allow access only through a VPN/private
-network or an explicitly configured source-IP allowlist on the network
-boundary/reverse proxy. Do not expose port `8501` publicly or route an
-unauthenticated public request to Streamlit. Use synthetic data until employee
-data access and retention policies are approved.
+For local development, bind Streamlit to `127.0.0.1`. For remote access during development, use ngrok tunneling (see Section 15). For production deployments, keep the Streamlit listener private and allow access only through a VPN/private network or an explicitly configured source-IP allowlist on the network boundary. Do not expose port `8501` publicly or route an unauthenticated public request to Streamlit. Use synthetic data until employee data access and retention policies are approved.
 
-## 15. Open decisions for stakeholder approval
+## 15. Local Development with ngrok tunnel
+
+For local development and testing, you can expose your local apps, APIs, and services to the internet using ngrok. This creates a secure public URL that tunnels traffic to your local machine, acting as a cloud networking gateway for routing and protecting traffic.
+
+### 15.1 Install ngrok
+
+Download and install ngrok from [https://ngrok.com/download](https://ngrok.com/download):
+
+```bash
+# macOS (using Homebrew)
+brew install ngrok/ngrok/ngrok
+
+# Linux
+wget https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.zip
+unzip ngrok-v3-stable-linux-amd64.zip
+sudo mv ngrok /usr/local/bin
+```
+
+### 15.2 Authenticate with ngrok
+
+Sign up for a free ngrok account at [https://dashboard.ngrok.com](https://dashboard.ngrok.com) and retrieve your authentication token:
+
+```bash
+ngrok config add-authtoken <YOUR_AUTH_TOKEN>
+```
+
+### 15.3 Expose the FastAPI backend
+
+Start your local FastAPI service (default port 8000), then create a tunnel:
+
+```bash
+ngrok http 8000
+```
+
+ngrok will display a public URL like `https://abc123def456.ngrok.io` that forwards all traffic to your local `http://127.0.0.1:8000`.
+
+**Important security notes:**
+- The ngrok URL is public; protect sensitive endpoints with authentication headers or API keys.
+- Do not commit ngrok URLs in code; they change on each restart unless using a reserved domain.
+- Keep your ngrok authentication token and paid plan details private.
+- Use API keys to protect routes as documented in Section 12 (Security, privacy, and policy controls).
+
+### 15.4 Expose the Streamlit dashboard
+
+For testing the dashboard from remote locations during development, expose Streamlit (default port 8501):
+
+```bash
+ngrok http 8501
+```
+
+Access the dashboard at the public ngrok URL. The dashboard has no built-in login; protect access using:
+- VPN or private network for production deployments.
+- ngrok's paid authentication or IP allowlisting features during development.
+- Restrict actual API access to authorized service keys only.
+
+### 15.5 Webhook and Retell integration
+
+When using Retell AI webhooks or external services:
+
+1. Start your local FastAPI service with the ngrok tunnel pointing to port 8000.
+2. Configure your Retell webhook URL as `https://<your-ngrok-subdomain>.ngrok.io/webhooks/retell`.
+3. Verify the webhook signature using the secret from Retell to prevent replay attacks.
+4. Use the ngrok URL only during development; deploy to a production domain before pilot use.
+
+**Example:**
+
+```bash
+# Terminal 1: Start the API
+cd shiftsaver-voice && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2: Expose via ngrok
+ngrok http 8000
+
+# Then configure Retell webhook as:
+# https://abc123def456.ngrok.io/webhooks/retell
+```
+
+## 16. Open decisions for stakeholder approval
 
 - Authorized workforce-management or scheduling system and whether write-back integration is available.
 - Employee verification factors and the failure escalation path.
@@ -470,7 +491,7 @@ data access and retention policies are approved.
 - How immediate staffing shortages affecting resident care should be escalated.
 - Pilot communities, success metrics, and baseline staffing costs.
 
-## 16. Glossary
+## 17. Glossary
 
 - **Call-off:** Employee reports inability to work an assigned shift.
 - **Shift:** Scheduled work block with date, times, community, and role.
