@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shiftsaver:retell-functions:1",
+  "title": "ShiftSaver Voice shared Retell function contract",
+  "description": "Client request contract. POST JSON with Payload: args only OFF. Business refusals return HTTP 200 with a false result flag, not an HTTP error.",
+  "type": "object",
+  "required": ["name", "call", "args"],
+  "properties": {
+    "name": {"enum": ["verify_caller", "get_shift", "log_call_off", "accept_shift"]},
+    "call": {"$ref": "#/$defs/Call"},
+    "args": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"name": {"const": "verify_caller"}}}, "then": {"properties": {"args": {"$ref": "#/$defs/VerifyCallerArgs"}}}},
+    {"if": {"properties": {"name": {"const": "get_shift"}}}, "then": {"properties": {"args": {"$ref": "#/$defs/GetShiftArgs"}}}},
+    {"if": {"properties": {"name": {"const": "log_call_off"}}}, "then": {"properties": {"args": {"$ref": "#/$defs/LogCallOffArgs"}}}},
+    {"if": {"properties": {"name": {"const": "accept_shift"}}}, "then": {"properties": {"args": {"$ref": "#/$defs/EmptyArgs"}}}}
+  ],
+  "x-contract-version": "1.0.0",
+  "x-http-errors": {
+    "400": "Malformed JSON",
+    "401": "Missing or invalid Retell signature when signature verification is enabled",
+    "404": "Unknown function path",
+    "422": "Request envelope or argument model validation failed"
+  },
+  "x-functions": {
+    "verify_caller": {
+      "method": "POST", "path": "/functions/verify_caller", "phase": "week1",
+      "args": "#/$defs/VerifyCallerArgs", "response": "#/$defs/VerificationResponse",
+      "precondition": "Collect employee ID, DOB and PIN. Caller ID comes from Retell's call object.",
+      "effect": "Verify active staff and matching DOB/PIN; require OTP when configured. Does not disclose a shift."
+    },
+    "get_shift": {
+      "method": "POST", "path": "/functions/get_shift", "phase": "week1",
+      "args": "#/$defs/GetShiftArgs", "response": "#/$defs/GetShiftResponse",
+      "precondition": "Identity verified; the caller states their shift date and start time.",
+      "effect": "Match only the caller's shift. Never suggest a shift before this succeeds."
+    },
+    "log_call_off": {
+      "method": "POST", "path": "/functions/log_call_off", "phase": "week1",
+      "args": "#/$defs/LogCallOffArgs", "response": "#/$defs/LogCallOffResponse",
+      "precondition": "get_shift succeeded and the caller confirmed the shift.",
+      "effect": "Persist one call-off per shift, generate a confirmation code and rank actual loaded roster records. Queue dispatch after the HTTP response."
+    },
+    "accept_shift": {
+      "method": "POST", "path": "/functions/accept_shift", "phase": "week2",
+      "args": "#/$defs/EmptyArgs", "response": "#/$defs/BookingResponse",
+      "precondition": "This outbound call has an offer and the caregiver clearly accepts.",
+      "effect": "Book the offered shift once. Repeated acceptance returns the same successful booking."
+    }
+  },
+  "x-dashboard": {
+    "endpoints": {
+      "/api/shifts/{shift_id}/candidates": "GET: Shift plus ranked candidates and exclusion reasons"
+    },
+    "candidate": "#/$defs/Candidate",
+    "excluded": "#/$defs/Excluded"
+  },
+  "$defs": {
+    "Call": {
+      "type": "object", "required": ["call_id"],
+      "properties": {
+        "call_id": {"type": "string", "minLength": 1},
+        "direction": {"enum": ["inbound", "outbound"]},
+        "from_number": {"type": "string"},
+        "to_number": {"type": "string"},
+        "call_status": {"type": "string"},
+        "start_timestamp": {"type": "integer", "description": "Epoch milliseconds"},
+        "end_timestamp": {"type": "integer", "description": "Epoch milliseconds"},
+        "disconnection_reason": {"type": "string"},
+        "transcript": {"type": "string"},
+        "call_analysis": {"type": "object"},
+        "latency": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "VerifyCallerArgs": {
+      "type": "object", "required": ["employee_id", "date_of_birth", "pin"],
+      "properties": {
+        "employee_id": {"type": "string", "minLength": 1, "maxLength": 20},
+        "date_of_birth": {"type": "string", "description": "YYYY-MM-DD; must match the employee record"},
+        "pin": {"type": "string", "maxLength": 10, "description": "Private four-digit PIN"}
+      }
+    },
+    "GetShiftArgs": {
+      "type": "object", "required": ["shift_date", "start_time"],
+      "properties": {
+        "shift_date": {"type": "string", "description": "YYYY-MM-DD"},
+        "start_time": {"type": "string", "description": "HH:MM in 24-hour time"}
+      }
+    },
+    "LogCallOffArgs": {
+      "type": "object", "required": ["reason"],
+      "properties": {"reason": {"type": "string", "maxLength": 200}}
+    },
+    "EmptyArgs": {"type": "object", "properties": {}, "required": []},
+    "VerificationResponse": {
+      "type": "object", "required": ["verified"],
+      "properties": {
+        "verified": {"type": "boolean"}, "first_name": {"type": "string"},
+        "code_sent": {"type": "boolean"}, "locked": {"type": "boolean"},
+        "say": {"type": "string"}, "next_step": {"type": "string"}
+      },
+      "allOf": [{"if": {"properties": {"verified": {"const": false}}}, "then": {"required": ["say"]}, "else": {"required": ["next_step"]}}],
+      "additionalProperties": false
+    },
+    "GetShiftResponse": {
+      "type": "object", "required": ["found"],
+      "properties": {
+        "found": {"type": "boolean"}, "locked": {"type": "boolean"}, "say": {"type": "string"},
+        "unit": {"type": "string"}, "date": {"type": "string"},
+        "start": {"type": "string"}, "end": {"type": "string"},
+        "next_step": {"type": "string"}, "shift_id": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"found": {"const": true}}}, "then": {"required": ["unit", "date", "start", "end", "next_step", "shift_id"]}, "else": {"required": ["say"]}}
+      ],
+      "additionalProperties": false
+    },
+    "LogCallOffResponse": {
+      "type": "object", "required": ["logged", "say"],
+      "properties": {
+        "logged": {"type": "boolean"}, "say": {"type": "string"},
+        "calloff_id": {"type": "string"}, "confirmation_code": {"type": ["string", "null"]}
+      },
+      "allOf": [{"if": {"properties": {"logged": {"const": true}}}, "then": {"required": ["calloff_id", "confirmation_code"]}}],
+      "additionalProperties": false
+    },
+    "BookingResponse": {
+      "type": "object", "required": ["booked", "say"],
+      "properties": {"booked": {"type": "boolean"}, "say": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "Candidate": {
+      "type": "object", "required": ["staff_id", "name", "score", "components", "reason"],
+      "properties": {
+        "staff_id": {"type": "string"}, "name": {"type": "string"},
+        "score": {"type": "number"},
+        "components": {"type": "object", "additionalProperties": {"type": "number"}},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "Excluded": {
+      "type": "object", "required": ["staff_id", "name", "reason"],
+      "properties": {"staff_id": {"type": "string"}, "name": {"type": "string"}, "reason": {"type": "string", "minLength": 1}},
+      "additionalProperties": false
+    }
+  }
+}
