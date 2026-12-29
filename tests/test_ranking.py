@@ -177,3 +177,48 @@ def test_scenario_2_assisted_living_experience_beats_a_tired_regular(store, cfg)
 def test_scenario_3_nobody_eligible_returns_empty_list_with_reasons(store, cfg):
     order, excluded = _order(store, cfg, "SH042")
     assert order == [] and len(excluded) == 14
+
+
+# Day 2: pin down the boundaries of the existing configurable demonstration policy.
+@pytest.mark.parametrize("gap,eligible", [(7.99, False), (8.0, True), (12.0, True)])
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_minimum_rest_boundary(cfg, gap, eligible, side):
+    person = _person()
+    if side == "before":
+        previous_start = TARGET.start - timedelta(hours=gap + 8)
+        scheduled = _shift("PREV", start=previous_start, staff=person.id)
+    else:
+        scheduled = _shift("NEXT", start=TARGET.end + timedelta(hours=gap), staff=person.id)
+    ranked, omitted = rank_candidates(TARGET, [person], NOW, schedule=[scheduled],
+                                      cfg=cfg, anchor=NOW.date())
+    assert bool(ranked) is eligible
+    assert bool(omitted) is not eligible
+    if omitted:
+        assert "rest" in omitted[0].reason
+
+
+def test_rest_gap_fatigue_penalty_ends_at_comfortable_rest(cfg):
+    from app.ranking import score_candidate
+    person = _person()
+    def fatigue(gap):
+        previous = _shift("PREV", start=TARGET.start - timedelta(hours=gap + 8),
+                          staff=person.id)
+        return score_candidate(TARGET, person, [previous], NOW, cfg, [])[0]["fatigue"]
+    assert fatigue(8) < fatigue(12)
+    assert fatigue(12) == fatigue(13)
+
+
+def test_hourly_rate_is_not_a_ranking_input(cfg):
+    cheap = _person(hourly_rate=10.0)
+    expensive = _person(hourly_rate=50.0)
+    a, _ = rank_candidates(TARGET, [cheap], NOW, cfg=cfg)
+    b, _ = rank_candidates(TARGET, [expensive], NOW, cfg=cfg)
+    assert a[0].score == b[0].score
+    assert a[0].components == b[0].components
+
+
+def test_lower_acuity_is_explained_without_changing_eligibility(store, cfg):
+    ranked, _ = rank(store, cfg)
+    person = next(c for c in ranked if c.staff_id == "S011")
+    assert "acuity capability 2, shift requires 3" in person.reason
+    assert person.components["skill"] == 0.85
