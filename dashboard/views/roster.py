@@ -5,9 +5,15 @@ and total hours worked for selected periods.
 """
 from datetime import date, timedelta
 from typing import List, Dict, Optional
+import sys
+from pathlib import Path as PathlibPath
 
 import pandas as pd
 import streamlit as st
+
+# Add project root to path for imports
+PROJECT_ROOT = PathlibPath(__file__).parent.parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from dashboard.data_loader import get_data, load_shifts, load_staff
 from dashboard.transforms import (
@@ -15,9 +21,7 @@ from dashboard.transforms import (
     get_caretaker_shifts,
     get_caretaker_hours
 )
-from pathlib import Path as PathlibPath
 
-PROJECT_ROOT = PathlibPath(__file__).parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 
 
