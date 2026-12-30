@@ -19,7 +19,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1001",
-    "phone": "+17328812258",
+    "phone": "+15550100001",
     "date_of_birth": "1981-02-11",
     "pin_hash": "8866da8258111f51db91cd7db20863a1e7a29d50b417e559e694c476a41a4d51"
   },
@@ -38,12 +38,12 @@
     "desired_weekly_hours": 40,
     "max_weekly_hours": 48,
     "hourly_rate": 20.5,
-    "notes": "HARD CASE: worked until 23:00 last night. Legal (8h rest) but tired.",
+    "notes": "HARD CASE: worked until 23:00 last night. Excluded at 07:00: 8h rest is below the 10h minimum.",
     "status": "active",
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1002",
-    "phone": "+17326065900",
+    "phone": "+15550100002",
     "date_of_birth": "1982-03-12",
     "pin_hash": "3aa74ea5ad8b55d52aa6f66d99add5dd07f8f8082a5ae76cd1c92d24fa46ac8d"
   },
@@ -68,7 +68,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1003",
-    "phone": "+17327046020",
+    "phone": "+15550100003",
     "date_of_birth": "1983-04-13",
     "pin_hash": "f6ca898169886a45c6c323e1443b42713b0c0762ca52148f293968a1efa42443"
   },
@@ -92,7 +92,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1004",
-    "phone": "+15513611218",
+    "phone": "+15550100004",
     "date_of_birth": "1984-05-14",
     "pin_hash": "ec09531cf65075433ba81b0b114b3ab90ba83ffeb5a3d1215e4edfa94454cee6"
   },
@@ -118,7 +118,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1005",
-    "phone": "+17327844590",
+    "phone": "+15550100005",
     "date_of_birth": "1985-06-15",
     "pin_hash": "478257d1b7ca54ac7cf0d5d6acdc763113b7774e5e054653412ce58f6c4ee9a8"
   },
@@ -140,7 +140,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1006",
-    "phone": "+16096515925",
+    "phone": "+15550100006",
     "date_of_birth": "1986-07-16",
     "pin_hash": "9d3bfcd51cff2bea358dd89d153304955ff6071dbbb7dc0fca4f46cba0a93eba"
   },
@@ -165,7 +165,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1007",
-    "phone": "+15513611897",
+    "phone": "+15550100007",
     "date_of_birth": "1987-08-17",
     "pin_hash": "f1ef6f7bec0d746e39c9c38ef894431c1a30a49be2e8b026e580df1833222da6"
   },
@@ -191,7 +191,7 @@
     "status": "active",
     "pickup_days": [],
     "employee_id": "1008",
-    "phone": "+18628955923",
+    "phone": "+15550100008",
     "date_of_birth": "1988-09-18",
     "pin_hash": "a8e269b478b5ffb82cd8ca6fe0bfef4797aa3b374c3cf18a7fe8fc928ce87d8f"
   },
@@ -219,7 +219,7 @@
     "status": "active",
     "unavailable_days": [],
     "employee_id": "1009",
-    "phone": "+16095577115",
+    "phone": "+15550100009",
     "date_of_birth": "1989-01-19",
     "pin_hash": "a43617c191179e0a3c9214329bf5f8c6a7a2bbc19bf5bdd7a2ca25d00c2cdd65"
   },
@@ -243,7 +243,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1010",
-    "phone": "+17326389529",
+    "phone": "+15550100010",
     "date_of_birth": "1990-02-10",
     "pin_hash": "77179d2a50ba7b2d8c35c343678f315c793199b03f4c75fd07c9fbc1764f2a7f"
   },
@@ -267,7 +267,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1011",
-    "phone": "+18482109881",
+    "phone": "+15550100011",
     "date_of_birth": "1991-03-11",
     "pin_hash": "e07a12366d652a0ded158dfd882f19576d54f4b43b35b522e86b8b2f89fac17e"
   },
@@ -291,7 +291,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1012",
-    "phone": "+18482109881",
+    "phone": "+15550100011",
     "date_of_birth": "1992-04-12",
     "pin_hash": "50643c10f16d0ddcfcf658a0c38b98ff13f3bdfaa72b3e850b4fde0bd42e6921"
   },
@@ -315,7 +315,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1013",
-    "phone": "+17326339886",
+    "phone": "+15550100013",
     "date_of_birth": "1993-05-13",
     "pin_hash": "126ab58983346a55f8177dac8914dbd444d18ee6d818dea58c2fd6fff60445fd"
   },
@@ -339,7 +339,7 @@
     "unavailable_days": [],
     "pickup_days": [],
     "employee_id": "1014",
-    "phone": "+15513611798",
+    "phone": "+15550100014",
     "date_of_birth": "1994-06-14",
     "pin_hash": "c724733f4b67e97eb30002bc983b949be499e4e7a06375eb43ab4fc0108b1d53"
   }

@@ -53,6 +53,16 @@ def store(tmp_path):
 
 
 @pytest.fixture
+def committed_store(tmp_path):
+    """Load the committed roster and schedule unchanged, without local phone overrides."""
+    data = tmp_path / "committed-data"
+    data.mkdir()
+    for name in ("staff.json", "shifts.json"):
+        shutil.copyfile(ROOT / "data" / name, data / name)
+    return Store(data, tmp_path / "committed-state", TZ, ANCHOR)
+
+
+@pytest.fixture
 def dialer():
     return FakeDialer()
 
@@ -67,7 +77,7 @@ def service(store, cfg, policy, dialer):
 @pytest.fixture
 def client(service):
     app.dependency_overrides[get_service] = lambda: service
-    yield TestClient(app)
+    yield TestClient(app, client=("127.0.0.1", 50000))
     app.dependency_overrides.clear()
 
 
