@@ -60,3 +60,29 @@ def test_every_contract_function_emits_a_timing_event(client):
     assert {event["function"] for event in events} == set(CONTRACT["x-functions"])
     assert len(events) == len(CONTRACT["x-functions"])
     assert all(event["duration_ms"] >= 0 and event["call_id"].startswith("timing-") for event in events)
+
+
+def test_latency_report_uses_nearest_rank_and_filters_witnessed_calls(tmp_path):
+    import json
+    from scripts.latency_report import from_log, pct, table
+
+    assert pct([1, 2, 3], .5) == 2
+    assert pct(list(range(1, 31)), .95) == 29
+    path = tmp_path / "events.jsonl"
+    path.write_text("\n".join(json.dumps(event) for event in [
+        {"kind": "function", "call_id": "witnessed", "function": "get_shift", "duration_ms": 7},
+        {"kind": "function", "call_id": "simulation", "function": "get_shift", "duration_ms": 999},
+        {"kind": "call_ended", "call_id": "witnessed"}]))
+    assert "| `get_shift` | 1 | 7.0 | 7.0 | 7.0 |" in table(from_log(path, {"witnessed"}))
+    assert not from_log(path, {"missing"})
+
+
+def test_benchmark_exercises_successful_paths_and_restores_dependencies():
+    from app import main
+    from scripts.latency_report import bench
+
+    before = dict(main.app.dependency_overrides)
+    data = bench(2)
+    assert set(data) == {"verify_caller", "get_shift", "log_call_off"}
+    assert all(len(values) == 2 for values in data.values())
+    assert main.app.dependency_overrides == before
