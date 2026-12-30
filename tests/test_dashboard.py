@@ -149,3 +149,9 @@ def test_backend_calloff_ranking_and_ended_transcript_render_in_dashboard(client
     app.run()
     assert not app.exception
     assert transcript in [text.value for text in app.text]
+    app.session_state["nav"] = ":material/sms: Text messages"
+    app.run()
+    assert not app.exception
+    messages = app.dataframe[0].value
+    confirmation = messages.loc[messages["Message Type"] == "calloff_confirmation", "Message"].iloc[0]
+    assert f"Your confirmation code is {result['confirmation_code']}." in confirmation
