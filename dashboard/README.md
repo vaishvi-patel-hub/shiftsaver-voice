@@ -42,6 +42,8 @@ Staff interact with the system through ordinary spoken phone calls rather than a
 - Conflict prevention and transactional shift booking.
 - Supervisor escalation when coverage cannot be secured.
 - Audit history, call outcomes, and a Streamlit dashboard.
+- Schedule view: Visual calendar showing all shifts, assigned caretakers, and unassigned shifts.
+- Caretaker roster view: Consolidated roster showing each staff member's assigned shifts and total weekly hours.
 - Synthetic staff roster and schedule for development and demonstration.
 
 ### Out of scope for MVP
@@ -290,108 +292,6 @@ Also support `FAILED_REVIEW` for incomplete verification or cases requiring huma
 4. **Phase 4:** Implement inbound and outbound voice scripts, a sequential dialer, state persistence, and transactional shift booking.
 5. **Phase 5:** Build Streamlit tables and filters, call audit views, coverage monitoring, an end-to-end demonstration, and failure testing.
 
-### 14.3 Deploy Staff API to AWS EC2 (Ubuntu) over SSH
-
-> **Prototype deployment only:** The currently implemented service is the
-> caretaker-record API; it is not yet the complete Retell voice and shift
-> coverage system. Use synthetic data only. Do not use production employee data
-> until the stakeholder decisions in Section 15 and the security controls below
-> are approved.
-
-The API requires Python 3.12 and the environment variables documented in the
-[caretaker API quickstart](./my-project/specs/002-caretaker-record-api/quickstart.md).
-Keep Uvicorn bound to loopback and use ngrok tunneling for secure remote access.
-Do not expose port 8000 publicly or send API keys over plain HTTP.
-
-1. **Connect to the Ubuntu instance.** Restrict the EC2 security group's SSH
-   rule to your administrator IP before connecting:
-
-   ```bash
-   chmod 400 /path/to/your-ec2-key.pem
-   ssh -i /path/to/your-ec2-key.pem ubuntu@ec2-18-220-248-57.us-east-2.compute.amazonaws.com
-   ```
-
-2. **Install the required system packages and create a service account:**
-
-   ```bash
-   sudo apt update
-   sudo apt install -y git
-   sudo adduser --system --group --home /opt/shiftsaver-voice --shell /usr/sbin/nologin shiftsaver
-   ```
-
-3. **Deploy the repository.** Push the API source and lockfile to your approved
-   repository first, then check it out using an approved SSH deploy key or
-   deployment mechanism. Do not place a GitHub access token in a clone URL.
-   Ensure the checkout contains `my-project/`:
-
-   ```bash
-   sudo -u shiftsaver git clone <YOUR_REPOSITORY_URL> /opt/shiftsaver-voice/repo
-   ```
-
-   Install `uv` for the `shiftsaver` account using the official
-   [uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/),
-   then provision Python and install the locked runtime dependencies:
-
-   ```bash
-   sudo -u shiftsaver -H /opt/shiftsaver-voice/.local/bin/uv python install 3.12
-   sudo -u shiftsaver -H sh -c 'cd /opt/shiftsaver-voice/repo/my-project && /opt/shiftsaver-voice/.local/bin/uv sync --locked --no-dev'
-   ```
-
-4. **Create private runtime configuration.** Create
-   distinct, randomly generated service and administrator API keys. Do not use
-   the example keys from development or commit secrets:
-
-   ```bash
-   sudo install -o root -g shiftsaver -m 0640 /dev/null /etc/shiftsaver-voice.env
-   sudoedit /etc/shiftsaver-voice.env
-   ```
-
-   `UTC` and the demo identity are for synthetic demonstrations only. Obtain
-   approval for the operational Carecenter timezone, audit retention, key
-   lifecycle, and staffing policies before production use.
-
-5. **Run the API as a systemd service.** Create
-   `/etc/systemd/system/shiftsaver-voice-api.service`:
-
-   ```ini
-   [Unit]
-   Description=ShiftSaver Voice caretaker API
-   Wants=network-online.target
-   After=network-online.target
-
-   [Service]
-   User=shiftsaver
-   Group=shiftsaver
-   WorkingDirectory=/opt/shiftsaver-voice/repo/my-project
-   EnvironmentFile=/etc/shiftsaver-voice.env
-   ExecStart=/opt/shiftsaver-voice/repo/my-project/.venv/bin/uvicorn shiftsaver_voice_api.main:app --host 127.0.0.1 --port 8000 --no-access-log
-   Restart=on-failure
-   RestartSec=5
-   UMask=0077
-   NoNewPrivileges=true
-   PrivateTmp=true
-   ProtectSystem=strict
-   ProtectHome=true
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-
-   Enable it and check its status:
-
-   ```bash
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now shiftsaver-voice-api
-   sudo systemctl status shiftsaver-voice-api
-   curl --fail http://127.0.0.1:8000/openapi.json
-   ```
-
-6. **Secure remote access with ngrok.** For remote access to the API, use ngrok tunneling (see Section 15). Keep the API bound to loopback (`127.0.0.1:8000`) and do not expose it directly to the public internet. Use ngrok's authentication and security features to protect the public tunnel URL.
-
-7. **Verify the deployment** with synthetic records and the service/admin
-   keys, following the create and lookup examples in the quickstart. Check
-   service logs with `sudo journalctl -u shiftsaver-voice-api`; never include
-   keys, phone numbers, or request bodies in logs or support tickets.
 
 ### 14.4 Run the operations dashboard
 
@@ -520,3 +420,34 @@ uv run --python 3.15 python --version
 uv tool install specify-cli
 specify init . --integration copilot
 ```
+
+## Dashboard Features
+
+### Feature 003: Caretaker Record Dashboard
+
+Provides a read-only operational dashboard for reviewing CoverageCase and CallOff records.
+
+- **Views**: Coverage cases, confirmed call-offs, case details
+- **Filters**: Case state, date range, escalation status
+- **Data source**: Backend API (caretaker-record-api)
+- **Specification**: [`specs/003-caretaker-record-ui/`](./specs/003-caretaker-record-ui/)
+
+### Feature 004: Schedule and Roster Display
+
+Provides visual schedule and caretaker roster management for shift planning.
+
+- **Schedule View**: Weekly calendar layout showing all shifts, assigned caretakers, and unassigned shifts
+- **Roster View**: Consolidated caretaker roster showing assigned shifts and total hours per period
+- **Data sources**: `shifts.json` and `staff.json` (local JSON files)
+- **Filtering**: By date, date range, week, shift status, unit, and individual caretaker
+- **Features**:
+  - Displays shift start/end times, unit, role, and assigned caretaker name
+  - Clearly marks unassigned shifts for easy identification
+  - Shows caretaker availability and workload
+  - Calculates total hours per caretaker for selected date range
+  - Read-only display (no editing or reassignment in MVP)
+  - Both views share the same underlying data (no duplicate datasets)
+- **Specification**: [`specs/004-schedule-roster-display/`](./specs/004-schedule-roster-display/)
+- **Data format**:
+  - `data/shifts.json`: Shift records with assigned staff IDs
+  - `data/staff.json`: Staff records with names, roles, certifications, and status
