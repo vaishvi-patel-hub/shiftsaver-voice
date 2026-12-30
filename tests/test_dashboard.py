@@ -1,4 +1,5 @@
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import httpx
@@ -134,7 +135,7 @@ def test_backend_calloff_ranking_and_ended_transcript_render_in_dashboard(client
                             default_timeout=5).run()
     assert tiles(app)["Total call-offs"] == "0"
     result = call_off(client)
-    transcript = "Synthetic Day 2 integration call: verified and called off tomorrow's shift."
+    transcript = "User: Hello? Agent: Maple & Grove.\nUser: I can't make it."
     ended = perf_counter()
     assert webhook(client, "call_ended", "inbound_1", transcript=transcript).status_code == 204
     app.run()
@@ -148,7 +149,24 @@ def test_backend_calloff_ranking_and_ended_transcript_render_in_dashboard(client
     app.session_state["nav"] = ":material/call: Call transcripts"
     app.run()
     assert not app.exception
-    assert transcript in [text.value for text in app.text]
+    rendered_transcript = next(
+        markdown.value for markdown in app.markdown if "<strong>User:</strong>" in markdown.value
+    )
+    assert "color: #000" in rendered_transcript
+    assert rendered_transcript.count('<div style="margin-bottom: 1em;">') == 3
+    assert rendered_transcript.count("<br>") == 3
+
+    class TranscriptText(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.parts = []
+
+        def handle_data(self, data):
+            self.parts.append(data)
+
+    text = TranscriptText()
+    text.feed(rendered_transcript)
+    assert "".join(text.parts) == transcript
     app.session_state["nav"] = ":material/sms: Text messages"
     app.run()
     assert not app.exception

@@ -5,6 +5,7 @@ Run:  streamlit run dashboard/app.py
 import base64
 import html
 import os
+import re
 from pathlib import Path
 from datetime import date, datetime, timedelta
 
@@ -218,6 +219,30 @@ header[data-testid="stHeader"] { background: transparent; height: 0; overflow: v
 """.replace("{LOGO_B64}", LOGO_B64), unsafe_allow_html=True)
 
 esc = html.escape
+
+TRANSCRIPT_SPEAKER = re.compile(r"(?<!\w)(User|Agent):")
+
+
+def transcript_markup(transcript):
+    speakers = list(TRANSCRIPT_SPEAKER.finditer(transcript))
+    parts = []
+    if not speakers:
+        parts.append(esc(transcript))
+    else:
+        if speakers[0].start():
+            parts.append(esc(transcript[:speakers[0].start()]))
+        for index, speaker in enumerate(speakers):
+            end = speakers[index + 1].start() if index + 1 < len(speakers) else len(transcript)
+            parts.append(
+                '<div style="margin-bottom: 1em;">'
+                f'<strong>{esc(speaker.group(0))}</strong><br>'
+                f'{esc(transcript[speaker.end():end])}</div>'
+            )
+
+    return (
+        '<div style="color: #000; white-space: pre-wrap; overflow-wrap: anywhere;">'
+        f'{"".join(parts)}</div>'
+    )
 
 
 def fmt_dt(iso):
@@ -536,7 +561,8 @@ def live():
                 st.caption(f"Call ID: {call['call_id']}  ·  Voicemail: {call.get('in_voicemail')}")
                 if call.get("summary"):
                     st.write(call["summary"])
-                st.text(call.get("transcript") or "(no transcript yet)")
+                transcript = call.get("transcript") or "(no transcript yet)"
+                st.markdown(transcript_markup(transcript), unsafe_allow_html=True)
 
     if page == NAV_KEYS["roster"]:
         roster = pd.DataFrame(list(staff.values()))
