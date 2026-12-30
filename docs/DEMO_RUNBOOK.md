@@ -89,7 +89,7 @@ Pass: under 1:30, no schedule detail said, no call-off logged, agent says a supe
 
 1. Stop the recording. Trim to the two calls. Commit both files to the repo and post them to Discord with a log line and a dashboard screenshot.
 2. Post the ranked list from call 1.
-3. Run `python scripts/latency_report.py` and post the table (p50 and p95 per function). Do this before the next reset, because deleting `data/state/` also deletes `call_events.jsonl`.
+3. Run `python3 -m tests.latency_report data/state/call_events.jsonl` and post `API_LATENCY.md` (p50 and p95 per function). Do this before the next reset, because deleting `data/state/` also deletes `call_events.jsonl`.
 
 ## If something fails
 

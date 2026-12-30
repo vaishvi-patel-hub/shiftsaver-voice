@@ -149,7 +149,7 @@ Text filters update after a brief typing pause (250 ms), without Enter. Dropdown
 | `dashboard/assets/` | Logo files |
 | `.streamlit/config.toml` | Dashboard theme |
 | `scripts/simulate.py` | Pretend to be Retell, for testing without a phone |
-| `scripts/latency_report.py` | p50/p95 table from the call-event log |
+| `tests/latency_report.py` | Writes `API_LATENCY.md` from the call-event log |
 | `scripts/testkit.py` | Preflight checks, reset, set phones, edit `.env`, show verification logs |
 | `tests/` | pytest suite (ranking, verification, security, resilience, latency, flow, Level 3) |
 | `testing/live_test_log.csv` | Template for logging live test calls |
@@ -181,15 +181,15 @@ The committed `data/staff.json` holds only fictional 555 numbers. For live calls
 
 ## Call-event log and latency
 
-Every function call and webhook is appended to `data/state/call_events.jsonl` (call id, direction, timestamps, outcome, transcript, and `duration_ms` for functions). Make the p50/p95 table from real calls with `python scripts/latency_report.py`, or time an in-process run with `--bench`. Example from `--bench` (laptop, no network; Retell allows 800 ms):
+Every function call and webhook is appended to `data/state/call_events.jsonl` (call id, direction, timestamps, outcome, transcript, and `duration_ms` for functions). Write the p50/p95 table to `API_LATENCY.md` with `python3 -m tests.latency_report data/state/call_events.jsonl`. Example from an in-process run (laptop, no network; Retell allows 800 ms):
 
-| Function | Calls | p50 (ms) | p95 (ms) | Max (ms) |
-|---|---|---|---|---|
-| `get_shift` | 40 | 5.3 | 12.3 | 32.4 |
-| `log_call_off` | 40 | 5.4 | 10.4 | 17.5 |
-| `verify_caller` | 40 | 22.3 | 28.4 | 35.5 |
+| Function | Calls | p50 (ms) | p95 (ms) | Mean (ms) | Max (ms) |
+|:---|---:|---:|---:|---:|---:|
+| `get_shift` | 10 | 1.260 | 2.950 | 1.642 | 3.880 |
+| `log_call_off` | 7 | 2.460 | 2.750 | 2.584 | 7.120 |
+| `verify_caller` | 11 | 12.360 | 14.590 | 9.771 | 16.030 |
 
-Replace this with numbers from the live calls before the gate.
+Note: `API_LATENCY.md` will be stored in the projects root directory. After subsequent runs, update the table in this section with the new data collected, then delete `API_LATENCY.md`.
 
 ## Going live with real calls
 

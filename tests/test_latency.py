@@ -11,6 +11,20 @@ BUDGET_MS = 150
 def p95(samples):
     return sorted(samples)[int(len(samples) * 0.95) - 1]
 
+def p50(samples):
+    ordered = sorted(samples)
+    n = len(ordered)
+
+    if not n:
+        raise ValueError("p50 requires at least one sample")
+
+    middle = n // 2
+
+    if n % 2:
+        return ordered[middle]
+
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
 
 def timed(client, *args, **kw):
     t = time.perf_counter()
