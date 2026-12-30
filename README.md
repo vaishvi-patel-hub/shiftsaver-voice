@@ -107,6 +107,8 @@ The Day 1 review permits exactly two Retell agents: `shiftsaver-main` for inboun
 
 Week 2 dispatch stops offering shifts to a caregiver after two distinct call-offs declined that community-local day, resetting at midnight. Busy/no-answer outcomes do not count. Suppression is persisted, applies to retries, and does not consume the offer budget or block supervisor alerts. See [the policy](docs/VERIFICATION_POLICY.md#week-2-outbound-decline-limit).
 
+Minimum rest is a **10-hour hard constraint** before and after the offered shift: under 10 hours is excluded, exactly 10 hours passes. Scores cannot override it. James (`S002`) is excluded from the Memory Care scenario with only 8 hours of rest. The three ranking scenarios also run against the unchanged committed roster and schedule; see [the answer key](docs/DATA_AND_RANKING_NOTES.md).
+
 - **Level 1:** inbound call-off with caller verification, logging and shift lookup.
 - **Level 2:** ranked outbound calls one at a time, booking, text confirmations, escalation to the supervisor.
 - **Level 3 (stretch):** voicemail message, callback to a still-open offer, cancel a booking, partial-shift offers, shift swaps, and one retry pass. Tunable in `config/policy.yaml`.
@@ -169,6 +171,8 @@ Defaults in `.env.example` are safe for local use. The ones you are most likely 
 | `TIMEZONE`, `SUPERVISOR_NAME`, `SUPERVISOR_PHONE` | Community settings |
 | `STATE_DIR` | Where runtime state is stored (default `data/state`) |
 
+On **Call transcripts**, use **Sync Retell transcripts** to retrieve provider transcripts for locally known calls. The backend needs `RETELL_API_KEY`; automatic dashboard refresh remains local-only. Sync never creates call-offs or replays booking/dispatch. See [provider API and latency-report instructions](docs/RETELL_CALL_OBJECT.md#retell-call-list-and-transcript-retrieval).
+
 ## Real test phones (kept out of git)
 
 Internal `id` values such as `S001` link roster records, schedules, offers and overrides. Caregivers say their unique `employee_id`, such as `1001`, on calls. These identifiers are intentionally distinct.
@@ -193,7 +197,9 @@ Replace this with numbers from the live calls before the gate.
 
 ## Going live with real calls
 
-Step-by-step live test scripts are in `testing/LIVE_TESTS_MULTI_PHONE.md` (several phones) and `testing/LIVE_TESTS_SINGLE_PHONE.md` (one phone). Full background is in `ShiftSaver Voice Implementation Guide.md`.
+Start with [the Day 3 and Thursday demo runbook](docs/DEMO_RUNBOOK.md): merge readiness, the all-five integrated call, recorded happy path and three attacks, transcript checks, live latency evidence and tonight's working/cut decision. Preserve existing state and logs during witnessed calls; console SMS is not real text delivery.
+
+Step-by-step live test scripts are in [the multi-phone guide](testing/LIVE_TESTS_MULTI_PHONE.md) and [the single-phone guide](testing/LIVE_TESTS_SINGLE_PHONE.md). Full background is in `ShiftSaver Voice Implementation Guide.md`.
 
 1. Create the agents in Retell using the files in `retell/`.
 2. Fill the `RETELL_*` values in `.env`, set `ALLOWED_DIAL_NUMBERS`, then set `RETELL_DRY_RUN=false` and `RETELL_VERIFY_SIGNATURE=true`.
