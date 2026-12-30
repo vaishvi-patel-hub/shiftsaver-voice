@@ -161,11 +161,12 @@ class ShiftService:
             shift = self.store.shift_by_id(shift_id, state)
             cid = self._new_calloff(state, shift, s["staff_id"], reason, call.get("call_id"), now)
             person = self.store.staff_by_id(s["staff_id"])
+            co = state["calloffs"][cid]
         if self.policy["verification"].get("confirm_by_sms"):
             self._text(person.phone, f"Maple Grove staffing: your {shift.unit} shift on {shift.start:%a %b %d} at "
-                                     f"{shift.start:%I:%M %p} has been called off. If this wasn't you, call "
+                                     f"{shift.start:%I:%M %p} has been called off. "
+                                     f"Your confirmation code is {co['confirmation_code']}. If this wasn't you, call "
                                      f"{self.callback_number or 'the staffing office'} now.", "calloff_confirmation")
-        co = state["calloffs"][cid]
         return {"logged": True, "calloff_id": cid, "confirmation_code": co["confirmation_code"],
                 "say": "Thank you. Your call-off is recorded. " + _spoken_code(co) +
                        "We're already finding cover. Feel better."}, cid

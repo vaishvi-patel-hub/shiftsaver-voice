@@ -118,9 +118,15 @@ def test_lockout_window_forgets_old_failures(store, cfg, policy, dialer):
 def test_call_off_sends_a_confirmation_text_to_the_number_on_file(client, service):
     fn(client, "verify_caller", MARIA)
     fn(client, "get_shift", TOMORROW_7)
-    fn(client, "log_call_off", {"reason": "sick"})
+    result = fn(client, "log_call_off", {"reason": "sick"}).json()
     msg = outbox(service, "calloff_confirmation")[-1]
     assert msg["to"] == MARIA_PHONE and "If this wasn't you" in msg["body"]
+    code = result["confirmation_code"]
+    assert f"Your confirmation code is {code}." in msg["body"]
+    assert service.store.snapshot()["calloffs"][result["calloff_id"]]["confirmation_code"] == code
+    repeated = fn(client, "log_call_off", {"reason": "sick"}).json()
+    assert repeated["confirmation_code"] == code
+    assert len(outbox(service, "calloff_confirmation")) == 1
 
 
 def test_suspicious_words_in_a_transcript_raise_a_security_alert(client, service):
