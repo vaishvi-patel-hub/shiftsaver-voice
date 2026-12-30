@@ -76,9 +76,11 @@ def hard_constraint_failure(shift: Shift, person: Staff, schedule: list[Shift], 
             return f"Already working {s.unit} {s.start:%a %H:%M}-{s.end:%H:%M}"
     rb, ra = rest_before_and_after(shift, theirs)
     if rb is not None and rb < hc["min_rest_hours"]:
-        return f"Only {rb:.0f}h rest before this shift (minimum {hc['min_rest_hours']}h)"
+        rest = f"{rb:.2f}".rstrip("0").rstrip(".")
+        return f"Only {rest}h rest before this shift (minimum {hc['min_rest_hours']}h)"
     if ra is not None and ra < hc["min_rest_hours"]:
-        return f"Only {ra:.0f}h rest before their next shift (minimum {hc['min_rest_hours']}h)"
+        rest = f"{ra:.2f}".rstrip("0").rstrip(".")
+        return f"Only {rest}h rest before their next shift (minimum {hc['min_rest_hours']}h)"
     cap = min(person.max_weekly_hours, hc["hard_weekly_cap_hours"])
     projected = rolling_week_hours(shift, theirs) + shift.hours
     if projected > cap:
@@ -98,6 +100,7 @@ def score_candidate(shift: Shift, person: Staff, schedule: list[Shift], now: dat
     acuity_ok = person.max_acuity >= shift.acuity
     skill = 0.7 * (1.0 if knows_unit else 0.3) + 0.3 * (1.0 if acuity_ok else 0.5)
     why.append(f"knows {shift.unit}" if knows_unit else f"new to {shift.unit}")
+    why.append("trained for this shift's acuity" if acuity_ok else "shift acuity exceeds their training")
 
     # Fatigue (1 = well rested).
     fc = cfg["fatigue"]

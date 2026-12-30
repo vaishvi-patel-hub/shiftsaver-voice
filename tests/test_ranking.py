@@ -1,6 +1,7 @@
 """Pin down the ranking behaviour we want. If you change the weights and a test breaks,
 decide whether the test or the weights are wrong — do not just delete the test."""
 import copy
+import pytest
 
 from app.ranking import rank_candidates
 from tests.conftest import ANCHOR, CALLOFF_SHIFT, NOW
@@ -19,8 +20,9 @@ def ids(cands):
 def test_hard_constraints_exclude_the_right_people_for_the_right_reasons(store, cfg):
     _, excluded = rank(store, cfg)
     reasons = {e.staff_id: e.reason for e in excluded}
-    assert set(reasons) == {"S001", "S004", "S005", "S006", "S007", "S008", "S012"}
+    assert set(reasons) == {"S001", "S002", "S004", "S005", "S006", "S007", "S008", "S012"}
     assert "called off" in reasons["S001"]
+    assert reasons["S002"] == "Only 8h rest before this shift (minimum 10h)"
     assert "hard cap" in reasons["S004"]
     assert "Role is LPN" in reasons["S005"]
     assert "Dementia Care" in reasons["S006"]
@@ -35,12 +37,12 @@ def test_ranking_is_deterministic(store, cfg):
     assert [c.model_dump() for c in a] == [c.model_dump() for c in b]
 
 
-def test_minimum_rest_worker_ranks_below_rested_colleagues(store, cfg):
-    ranked, _ = rank(store, cfg)
-    order = ids(ranked)
-    assert "S002" in order
-    assert order.index("S002") > order.index("S009")
-    assert order.index("S002") > order.index("S011")
+def test_under_ten_hours_rest_excludes_even_the_best_scoring_worker(store, cfg):
+    store.staff = [person.model_copy(update={"pickup_days": []}) if person.id == "S002" else person
+                   for person in store.staff]
+    ranked, excluded = rank(store, cfg)
+    assert "S002" not in ids(ranked)
+    assert any(e.staff_id == "S002" and "minimum 10h" in e.reason for e in excluded)
 
 
 def test_overtime_is_a_penalty_not_an_exclusion(store, cfg):
@@ -63,18 +65,27 @@ def test_fairness_spreads_extra_shifts(store, cfg):
 
 def test_stricter_rest_rule_removes_the_tired_worker(store, cfg):
     strict = copy.deepcopy(cfg)
-    strict["hard_constraints"]["min_rest_hours"] = 10
+    strict["hard_constraints"]["min_rest_hours"] = 12
     ranked, excluded = rank(store, strict)
     assert "S002" not in ids(ranked)
     assert any(e.staff_id == "S002" and "rest" in e.reason for e in excluded)
 
 
-def test_minimum_rest_boundary_is_inclusive(cfg):
-    minimum = cfg["hard_constraints"]["min_rest_hours"]
-    previous = _shift("previous", start=TARGET.start - timedelta(hours=minimum + 8), staff="P1")
-    assert hard_constraint_failure(TARGET, _person(), [previous], cfg, NOW.date()) is None
-    previous = previous.model_copy(update={"end": previous.end + timedelta(minutes=1)})
-    assert "rest" in hard_constraint_failure(TARGET, _person(), [previous], cfg, NOW.date())
+@pytest.mark.parametrize("side", ["before", "after"])
+@pytest.mark.parametrize("rest_minutes,eligible", [(600, True), (599, False), (480, False)])
+def test_ten_hour_rest_boundary_is_inclusive(cfg, side, rest_minutes, eligible):
+    if side == "before":
+        adjacent = _shift("previous", start=TARGET.start - timedelta(minutes=rest_minutes, hours=8),
+                          staff="P1")
+    else:
+        adjacent = _shift("next", start=TARGET.end + timedelta(minutes=rest_minutes), staff="P1")
+    reason = hard_constraint_failure(TARGET, _person(), [adjacent], cfg, NOW.date())
+    if eligible:
+        assert reason is None
+    else:
+        assert "rest" in reason and "minimum 10h" in reason
+        if rest_minutes == 599:
+            assert "Only 9.98h" in reason
 
 
 def test_weights_live_in_config(store, cfg):
@@ -101,8 +112,6 @@ def test_hourly_rate_does_not_affect_ranking(store, cfg):
 # ---- one test per hard constraint, on a minimal synthetic roster -------------------------
 import time
 from datetime import timedelta
-
-import pytest
 
 from app.models import Shift, Staff
 from app.ranking import hard_constraint_failure
@@ -155,6 +164,8 @@ def test_reason_reads_like_a_supervisors_note(store, cfg):
     ranked, _ = rank(store, cfg)
     r = next(c for c in ranked if c.staff_id == "S009").reason
     assert r.startswith("CNA;") and "knows Memory Care" in r and "of 48h this week" in r
+    assert "trained for this shift's acuity" in r
+    assert "score" not in r.lower()
 
 
 def test_full_roster_ranks_within_50ms(cfg):
@@ -180,16 +191,23 @@ def ids_of(excluded):
     return [e.staff_id for e in excluded]
 
 
-def test_scenario_1_memory_care_call_off(store, cfg):
+@pytest.mark.parametrize("fixture_name", ["store", "committed_store"])
+def test_scenario_1_memory_care_call_off(request, fixture_name, cfg):
+    store = request.getfixturevalue(fixture_name)
     order, _ = _order(store, cfg, CALLOFF_SHIFT)
-    assert order == ["S013", "S014", "S009", "S011", "S002", "S003", "S010"]
+    assert order == ["S013", "S014", "S009", "S011", "S003", "S010"]
 
 
-def test_scenario_2_assisted_living_experience_beats_a_tired_regular(store, cfg):
-    order, _ = _order(store, cfg, "SH041")
-    assert order[:2] == ["S010", "S006"] and order.index("S003") < order.index("S002")
+@pytest.mark.parametrize("fixture_name", ["store", "committed_store"])
+def test_scenario_2_assisted_living_experience_beats_a_tired_regular(request, fixture_name, cfg):
+    store = request.getfixturevalue(fixture_name)
+    order, excluded = _order(store, cfg, "SH041")
+    assert order[:2] == ["S010", "S006"]
+    assert "S003" in order and "S002" in excluded
 
 
-def test_scenario_3_nobody_eligible_returns_empty_list_with_reasons(store, cfg):
+@pytest.mark.parametrize("fixture_name", ["store", "committed_store"])
+def test_scenario_3_nobody_eligible_returns_empty_list_with_reasons(request, fixture_name, cfg):
+    store = request.getfixturevalue(fixture_name)
     order, excluded = _order(store, cfg, "SH042")
     assert order == [] and len(excluded) == 14

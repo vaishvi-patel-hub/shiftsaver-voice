@@ -70,7 +70,7 @@ def test_contract_happy_path_ranking_webhook_and_idempotent_booking(client, serv
     assert first["confirmation_code"] == again["confirmation_code"]
     co = client.get("/api/state").json()["calloffs"][first["calloff_id"]]
     assert [candidate["staff_id"] for candidate in co["ranked"]] == [
-        "S013", "S014", "S009", "S011", "S002", "S003", "S010"]
+        "S013", "S014", "S009", "S011", "S003", "S010"]
     for candidate in co["ranked"]:
         definition_validator("#/$defs/Candidate").validate(candidate)
     for excluded in co["excluded"]:

@@ -8,6 +8,23 @@ from tests.conftest import NOW, fn
 GOOD = {"employee_id": "1001", "date_of_birth": "1981-02-11", "pin": "2357"}
 
 
+def test_dispatch_rechecks_rest_for_a_cached_pre_policy_candidate(service, dialer):
+    call = {"call_id": "cached-policy", "from_number": service.store.staff_by_id("S001").phone}
+    assert service.verify_caller(call, **GOOD)["verified"]
+    assert service.get_shift(call, "2027-01-14", "07:00")["found"]
+    result, calloff_id = service.log_call_off(call, "sick")
+    assert result["logged"]
+    with service.store.transaction() as state:
+        co = state["calloffs"][calloff_id]
+        co["ranked"].insert(0, {**co["ranked"][0], "staff_id": "S002", "name": "James Carter"})
+    service.dispatch_next(calloff_id)
+    co = service.store.snapshot()["calloffs"][calloff_id]
+    assert "minimum 10h" in co["suppressed_candidates"]["S002"]["reason"]
+    assert len(dialer.calls) == 1
+    assert dialer.calls[0]["meta"]["staff_id"] == "S013"
+    assert len(co["offer_call_ids"]) == 1
+
+
 def call_off(client):
     fn(client, "verify_caller", GOOD)
     fn(client, "get_shift", {"shift_date": "2027-01-14", "start_time": "07:00"})
