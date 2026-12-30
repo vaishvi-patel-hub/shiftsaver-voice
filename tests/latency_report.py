@@ -9,6 +9,7 @@ from tests.test_latency import p50, p95
 
 
 def main():
+    """Calculate p50 and p95 backend latency from data/state/call_events.jsonl and write it to a md table."""
     parser = argparse.ArgumentParser(description="Write an API latency report to API_LATENCY.md.")
     parser.add_argument("log", help="Path to the JSONL log")
     parser.add_argument("--exclude-test", action="store_true")
