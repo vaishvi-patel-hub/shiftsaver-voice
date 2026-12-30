@@ -8,7 +8,7 @@ import logging
 import time
 from typing import Optional
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import ValidationError
 
@@ -162,6 +162,29 @@ def api_latency(svc: ShiftService = Depends(get_service)):
     ev = svc.store.read_events()
     return {"functions": [e for e in ev if e.get("kind") == "function"],
             "calls": [e for e in ev if e.get("kind") == "call_ended"]}
+
+
+@app.post("/api/calls/sync")
+def api_sync_calls(request: Request, limit: int = Query(default=20, ge=1, le=50),
+                   svc: ShiftService = Depends(get_service)):
+    """Explicit supervisor action; provider I/O stays out of mid-call functions and refreshes."""
+    if request.client is None or request.client.host not in {"127.0.0.1", "::1"} \
+            or request.headers.get("x-forwarded-for") or request.headers.get("forwarded"):
+        raise HTTPException(status_code=403, detail="Transcript sync is a local supervisor action")
+    if not settings.retell_api_key:
+        raise HTTPException(status_code=503, detail="RETELL_API_KEY is required for transcript sync")
+    state = svc.store.snapshot()
+    known = list(dict.fromkeys([*state["verifications"], *state["offers"], *state["calls"]]))
+    selected = list(reversed(known))[:limit]
+    try:
+        calls, has_more = retell_client.fetch_call_history(selected)
+    except retell_client.HistoryError as exc:
+        logging.getLogger("shiftsaver.history").error("%s", exc)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    svc.merge_call_history(calls)
+    return {"synced": len(calls), "transcripts": sum(bool(c.get("transcript")) for c in calls),
+            "not_returned": len(selected) - len(calls), "has_more": has_more,
+            "remaining_local": max(0, len(known) - limit)}
 
 
 @app.post("/api/employees/{employee_id}/unlock")
