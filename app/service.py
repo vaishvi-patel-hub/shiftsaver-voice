@@ -211,6 +211,16 @@ class ShiftService:
                     co["ranked"] += retry
                     co["retry_done"] = True
                 cand = co["ranked"][co["next_index"]]
+                person = self.store.staff_by_id(cand["staff_id"])
+                eligibility = (hard_constraint_failure(shift, person, self.store.shifts(state),
+                                                       self.cfg, self.store.anchor)
+                               if person is not None else "No longer on the roster")
+                if eligibility:
+                    co.setdefault("suppressed_candidates", {})[cand["staff_id"]] = {
+                        "reason": eligibility, "at": now.isoformat()}
+                    log.info("Skipping ineligible %s for %s: %s", cand["staff_id"], calloff_id, eligibility)
+                    co["next_index"] += 1
+                    continue
                 count = declines.get(cand["staff_id"], 0)
                 if count < disp["max_declines_per_day"]:
                     break
@@ -335,6 +345,28 @@ class ShiftService:
         return {"recorded": True, "say": "No problem at all, thanks for letting me know. Have a good day."}
 
     # =================================================================== webhooks
+    def merge_call_history(self, calls: list[dict]) -> None:
+        """Enrich display records only; never replay offers, bookings, or webhook events."""
+        with self.store.transaction() as state:
+            for call in calls:
+                call_id = call["call_id"]
+                rec = state["calls"].setdefault(call_id, {"call_id": call_id})
+                rec.setdefault("recorded_at", self.clock().isoformat())
+                rec.setdefault("direction", call.get("direction", "inbound"))
+                session = state["verifications"].get(call_id, {})
+                if session.get("staff_id"):
+                    rec.setdefault("staff_id", session["staff_id"])
+                for key in ("from_number", "to_number", "call_status", "start_timestamp",
+                            "end_timestamp", "disconnection_reason", "transcript"):
+                    if call.get(key) is not None and call[key] != "":
+                        rec[key] = call[key]
+                analysis = call.get("call_analysis") or {}
+                if analysis.get("call_summary"):
+                    rec["summary"] = analysis["call_summary"]
+                if analysis.get("in_voicemail") is not None:
+                    rec["in_voicemail"] = analysis["in_voicemail"]
+                rec["history_synced_at"] = self.clock().isoformat()
+
     def handle_webhook(self, event: str, call: dict) -> Optional[str]:
         """Returns a calloff_id if the outbound loop should move on to the next person."""
         call_id = call.get("call_id", "")

@@ -39,6 +39,21 @@ def tiles(app):
                            "".join(m.value for m in app.markdown)))
 
 
+def test_transcript_sync_button_reports_success_and_failure(dashboard, monkeypatch):
+    dashboard.session_state["nav"] = ":material/call: Call transcripts"
+    monkeypatch.setattr(httpx, "post", lambda url, **kwargs: httpx.Response(
+        200, request=httpx.Request("POST", url),
+        json={"synced": 2, "transcripts": 1, "not_returned": 0, "has_more": False, "remaining_local": 0}))
+    dashboard.run()
+    dashboard.button(key="call_sync").click().run()
+    assert "Synced 2 calls; 1 transcripts available." in dashboard.success[0].value
+    monkeypatch.setattr(httpx, "post", lambda url, **kwargs: httpx.Response(
+        502, request=httpx.Request("POST", url), json={"detail": "Provider unavailable"}))
+    dashboard.button(key="call_sync").click().run()
+    assert "Provider unavailable" in dashboard.error[0].value
+    assert not dashboard.exception
+
+
 def test_calloff_tiles_follow_filters_and_reset(dashboard):
     dashboard.run()
     assert tiles(dashboard) == {"Total call-offs": "2", "Filled": "1", "Open": "1",
