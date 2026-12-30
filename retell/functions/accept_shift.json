@@ -1,0 +1,11 @@
+{
+  "name": "accept_shift",
+  "description": "Book the offered shift for the person on this call. Only call when they clearly say yes.",
+  "method": "POST",
+  "url": "https://YOUR-NGROK-DOMAIN/functions/accept_shift",
+  "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  }
+}

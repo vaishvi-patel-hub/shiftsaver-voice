@@ -1,0 +1,18 @@
+{
+  "name": "verify_code",
+  "description": "Check the one-time code the caller reads back after verify_caller said a code was texted to them.",
+  "method": "POST",
+  "url": "https://YOUR-NGROK-DOMAIN/functions/verify_code",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The digits the caller reads out, digits only"
+      }
+    },
+    "required": [
+      "code"
+    ]
+  }
+}

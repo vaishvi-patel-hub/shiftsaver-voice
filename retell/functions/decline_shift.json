@@ -1,0 +1,22 @@
+{
+  "name": "decline_shift",
+  "description": "Record that the person cannot take the shift, or can only take the later part of it.",
+  "method": "POST",
+  "url": "https://YOUR-NGROK-DOMAIN/functions/decline_shift",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "description": "Short reason they gave, or 'not given'"
+      },
+      "available_from": {
+        "type": "string",
+        "description": "Optional HH:MM (24-hour) if they can start later, e.g. '15:00'. Leave empty otherwise."
+      }
+    },
+    "required": [
+      "reason"
+    ]
+  }
+}
