@@ -1,0 +1,18 @@
+{
+  "name": "log_call_off",
+  "description": "Record the call-off after the caller has confirmed the shift. This also starts finding a replacement.",
+  "method": "POST",
+  "url": "https://YOUR-NGROK-DOMAIN/functions/log_call_off",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "description": "Short reason the caller gave, or 'not given'"
+      }
+    },
+    "required": [
+      "reason"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "get_shift",
+  "description": "Look up the shift the caller says they cannot work. Only call after verify_caller returned verified true. Use the date and time the CALLER said.",
+  "method": "POST",
+  "url": "https://YOUR-NGROK-DOMAIN/functions/get_shift",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "shift_date": {
+        "type": "string",
+        "description": "Shift date in YYYY-MM-DD format"
+      },
+      "start_time": {
+        "type": "string",
+        "description": "Shift start time in 24-hour HH:MM format, e.g. 07:00 or 15:00"
+      }
+    },
+    "required": [
+      "shift_date",
+      "start_time"
+    ]
+  }
+}

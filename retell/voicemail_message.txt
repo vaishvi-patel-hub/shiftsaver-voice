@@ -1,0 +1,1 @@
+Hi {{first_name}}, this is Sam from Maple Grove staffing. We have an open {{unit}} shift on {{shift_day}} from {{start_time}}. If you'd like it, please call the staffing line back. Thanks!
