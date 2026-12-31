@@ -189,9 +189,10 @@ Every function call and webhook is appended to `data/state/call_events.jsonl` (c
 
 | Function | Calls | p50 (ms) | p95 (ms) | Max (ms) |
 |---|---|---|---|---|
-| `get_shift` | 40 | 5.3 | 12.3 | 32.4 |
-| `log_call_off` | 40 | 5.4 | 10.4 | 17.5 |
-| `verify_caller` | 40 | 22.3 | 28.4 | 35.5 |
+| `get_shift` | 1 | 1.2 | 1.2 | 1.2 |
+| `log_call_off` | 1 | 2.4 | 2.4 | 2.4 |
+| `verify_caller` | 3 | 16.0 | 17.7 | 17.7 |
+| `verify_code` | 1 | 0.7 | 0.7 | 0.7 |
 
 Replace this with numbers from the live calls before the gate.
 
